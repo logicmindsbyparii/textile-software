@@ -8,8 +8,8 @@ import {
   Factory,
   FileBarChart2,
   HardHat,
-  Home as HomeIcon,
   IndianRupee,
+  LayoutDashboard,
   LogOut,
   Menu,
   Package,
@@ -38,7 +38,7 @@ import Stock from './pages/Stock';
 import Warping from './pages/Warping';
 
 const ADMIN_MENU = [
-  { label: 'Home', path: '/', icon: HomeIcon },
+  { label: 'Dashboard', path: '/', icon: LayoutDashboard },
   { label: 'Yarn', path: '/yarn', icon: Package },
   { label: 'Karigar Work', path: '/karigar-work', icon: Ruler },
   { label: 'Warping', path: '/warping', icon: Cylinder },
@@ -52,7 +52,7 @@ const ADMIN_MENU = [
 ];
 
 const SUPERVISOR_MENU = [
-  { label: 'Home', path: '/', icon: HomeIcon },
+  { label: 'Dashboard', path: '/', icon: LayoutDashboard },
   { label: 'Yarn', path: '/yarn', icon: Package },
   { label: 'Karigar Work', path: '/karigar-work', icon: Ruler },
   { label: 'Warping', path: '/warping', icon: Cylinder },

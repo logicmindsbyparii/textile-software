@@ -57,7 +57,7 @@ export default function Home() {
           </p>
         </div>
         <HelpButton
-          title="Home Screen Guide"
+          title="Dashboard Guide"
           lines={[
             '1. Tap any big button at the top to start common daily tasks quickly.',
             '2. Check live factory totals below: today meter, beams, yarn, cloth and saree stock, order urgency and money.',
