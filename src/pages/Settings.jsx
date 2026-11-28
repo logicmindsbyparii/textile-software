@@ -17,6 +17,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import HelpButton from '../components/HelpButton';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
+import RowActionsMenu from '../components/RowActionsMenu';
 import Table from '../components/Table';
 
 export default function Settings() {
@@ -173,30 +174,26 @@ export default function Settings() {
               label: 'Actions',
               align: 'center',
               render: (r) => (
-                <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon={KeyRound}
-                    onClick={() => {
-                      setUserError('');
-                      setUserForm({ id: r.id, name: r.name, pin: r.pin, role: r.role });
-                      setUserModalOpen(true);
-                    }}
-                  >
-                    Edit / PIN
-                  </Button>
-                  {r.role !== 'admin' && (
-                    <Button
-                      size="sm"
-                      variant="outlineDanger"
-                      icon={Trash2}
-                      onClick={() => setDeleteUserTarget(r)}
-                    >
-                      Remove
-                    </Button>
-                  )}
-                </div>
+                <RowActionsMenu
+                  ariaLabel={`Actions for user ${r.name}`}
+                  items={[
+                    {
+                      label: 'Edit / PIN',
+                      icon: KeyRound,
+                      onClick: () => {
+                        setUserError('');
+                        setUserForm({ id: r.id, name: r.name, pin: r.pin, role: r.role });
+                        setUserModalOpen(true);
+                      },
+                    },
+                    r.role !== 'admin' && {
+                      label: 'Remove',
+                      icon: Trash2,
+                      tone: 'danger',
+                      onClick: () => setDeleteUserTarget(r),
+                    },
+                  ]}
+                />
               ),
             },
           ]}

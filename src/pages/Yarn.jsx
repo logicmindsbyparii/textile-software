@@ -28,6 +28,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import DateBox from '../components/DateBox';
 import HelpButton from '../components/HelpButton';
 import Input from '../components/Input';
+import RowActionsMenu from '../components/RowActionsMenu';
 import Modal from '../components/Modal';
 import PrintHeader from '../components/PrintHeader';
 import Select from '../components/Select';
@@ -239,48 +240,15 @@ export default function Yarn() {
       render: (r) => {
         const dateAllowed = canSupervisorEditDate(r.date, currentUser, state.settings).allowed;
         return (
-          <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-            {isAdmin && (
-              <>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon={Printer}
-                  onClick={() => setPrintBill(r)}
-                >
-                  Print Bill
-                </Button>
-                <Button
-                  size="sm"
-                  variant="soft"
-                  icon={FileDown}
-                  onClick={() => exportYarnBillPdf({ bill: r, party: partyMap.get(r.partyId) })}
-                >
-                  PDF
-                </Button>
-              </>
-            )}
-            {dateAllowed && (
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={Edit3}
-                onClick={() => handleEditEntry(r)}
-              >
-                Edit
-              </Button>
-            )}
-            {isAdmin && (
-              <Button
-                size="sm"
-                variant="outlineDanger"
-                icon={Trash2}
-                onClick={() => setDeleteTarget(r)}
-              >
-                Remove
-              </Button>
-            )}
-          </div>
+          <RowActionsMenu
+            ariaLabel={`Actions for yarn bill ${r.billNo}`}
+            items={[
+              isAdmin && { label: 'Print Bill', icon: Printer, onClick: () => setPrintBill(r) },
+              isAdmin && { label: 'PDF', icon: FileDown, onClick: () => exportYarnBillPdf({ bill: r, party: partyMap.get(r.partyId) }) },
+              dateAllowed && { label: 'Edit', icon: Edit3, onClick: () => handleEditEntry(r) },
+              isAdmin && { label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => setDeleteTarget(r) },
+            ]}
+          />
         );
       },
     });

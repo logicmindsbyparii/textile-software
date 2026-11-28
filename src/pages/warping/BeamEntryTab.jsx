@@ -11,6 +11,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import PeriodFilter from '../../components/PeriodFilter';
+import RowActionsMenu from '../../components/RowActionsMenu';
 import Select from '../../components/Select';
 import Table from '../../components/Table';
 
@@ -288,18 +289,22 @@ export default function BeamEntryTab() {
                 label: 'Actions',
                 align: 'center',
                 render: (r) => (
-                  <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-                    {canSupervisorEditDate(r.date, currentUser, state.settings).allowed && (
-                      <Button size="sm" variant="secondary" icon={Edit3} onClick={() => edit(r)}>
-                        Edit
-                      </Button>
-                    )}
-                    {isAdmin && (
-                      <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTarget(r)}>
-                        Remove
-                      </Button>
-                    )}
-                  </div>
+                  <RowActionsMenu
+                    ariaLabel={`Actions for beam ${r.beamNo}`}
+                    items={[
+                      canSupervisorEditDate(r.date, currentUser, state.settings).allowed && {
+                        label: 'Edit',
+                        icon: Edit3,
+                        onClick: () => edit(r),
+                      },
+                      isAdmin && {
+                        label: 'Remove',
+                        icon: Trash2,
+                        tone: 'danger',
+                        onClick: () => setDeleteTarget(r),
+                      },
+                    ]}
+                  />
                 ),
               },
             ]}

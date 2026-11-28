@@ -22,6 +22,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import HelpButton from '../components/HelpButton';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
+import RowActionsMenu from '../components/RowActionsMenu';
 import Select from '../components/Select';
 import StatTile from '../components/StatTile';
 import Table from '../components/Table';
@@ -237,32 +238,14 @@ export default function Parties() {
               label: 'Actions',
               align: 'center',
               render: (r) => (
-                <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-                  <Button
-                    size="sm"
-                    variant="soft"
-                    icon={Eye}
-                    onClick={() => setHistoryParty(r)}
-                  >
-                    History
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon={Edit3}
-                    onClick={() => openEditParty(r)}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outlineDanger"
-                    icon={Trash2}
-                    onClick={() => handleTryDelete(r)}
-                  >
-                    Remove
-                  </Button>
-                </div>
+                <RowActionsMenu
+                  ariaLabel={`Actions for party ${r.name}`}
+                  items={[
+                    { label: 'History', icon: Eye, onClick: () => setHistoryParty(r) },
+                    { label: 'Edit', icon: Edit3, onClick: () => openEditParty(r) },
+                    { label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => handleTryDelete(r) },
+                  ]}
+                />
               ),
             },
           ]}

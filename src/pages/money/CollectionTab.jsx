@@ -3,11 +3,11 @@ import { ArrowDownCircle, ArrowUpCircle, Eye, HandCoins, Package, Truck } from '
 import { useStore } from '../../store';
 import { formatDateDisplay, getTodayString } from '../../utils/dateUtils';
 import { formatRupees, formatRupeesPdf } from '../../utils/formatters';
-import Button from '../../components/Button';
 import Card from '../../components/Card';
 import ExportBar from '../../components/ExportBar';
 import Modal from '../../components/Modal';
 import PrintHeader from '../../components/PrintHeader';
+import RowActionsMenu from '../../components/RowActionsMenu';
 import StatTile from '../../components/StatTile';
 import Table from '../../components/Table';
 import { BigSwitch, StatusBadge } from '../../components/PeriodFilter';
@@ -62,21 +62,19 @@ export default function CollectionTab({ onReceive }) {
       label: 'Actions',
       align: 'center',
       render: (r) => (
-        <div className="no-print flex items-center justify-center gap-1 whitespace-nowrap">
-          <Button size="sm" variant="secondary" icon={Eye} onClick={() => setDetail(r)}>
-            Details
-          </Button>
-          {r.outstanding > 0 && (
-            <Button
-              size="sm"
-              variant={isMaal ? 'success' : 'accent'}
-              icon={HandCoins}
-              onClick={() => onReceive({ direction: isMaal ? 'in' : 'out', partyId: r.partyId, against: kind, amount: r.outstanding })}
-            >
-              {isMaal ? 'Receive Money' : 'Pay Money'}
-            </Button>
-          )}
-        </div>
+        <RowActionsMenu
+          className="no-print"
+          ariaLabel={`Actions for ${r.partyName}`}
+          items={[
+            { label: 'Details', icon: Eye, onClick: () => setDetail(r) },
+            r.outstanding > 0 && {
+              label: isMaal ? 'Receive Money' : 'Pay Money',
+              icon: HandCoins,
+              tone: isMaal ? 'success' : 'accent',
+              onClick: () => onReceive({ direction: isMaal ? 'in' : 'out', partyId: r.partyId, against: kind, amount: r.outstanding }),
+            },
+          ]}
+        />
       ),
     },
   ];

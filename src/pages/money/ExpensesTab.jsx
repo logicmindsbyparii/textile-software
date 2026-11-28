@@ -10,6 +10,7 @@ import DateBox from '../../components/DateBox';
 import ExportBar from '../../components/ExportBar';
 import Input from '../../components/Input';
 import PeriodFilter from '../../components/PeriodFilter';
+import RowActionsMenu from '../../components/RowActionsMenu';
 import Select from '../../components/Select';
 import Table from '../../components/Table';
 
@@ -141,23 +142,26 @@ export default function ExpensesTab() {
                 label: 'Actions',
                 align: 'center',
                 render: (r) => (
-                  <div className="flex justify-center gap-1 whitespace-nowrap">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={Edit3}
-                      onClick={() => {
-                        setError('');
-                        setForm({ ...r, amount: String(r.amount), brokerId: r.brokerId || '' });
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                    >
-                      Edit
-                    </Button>
-                    <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTarget(r)}>
-                      Remove
-                    </Button>
-                  </div>
+                  <RowActionsMenu
+                    ariaLabel="Actions for expense"
+                    items={[
+                      {
+                        label: 'Edit',
+                        icon: Edit3,
+                        onClick: () => {
+                          setError('');
+                          setForm({ ...r, amount: String(r.amount), brokerId: r.brokerId || '' });
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        },
+                      },
+                      {
+                        label: 'Remove',
+                        icon: Trash2,
+                        tone: 'danger',
+                        onClick: () => setDeleteTarget(r),
+                      },
+                    ]}
+                  />
                 ),
               },
             ]}

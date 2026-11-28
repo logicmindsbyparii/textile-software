@@ -8,6 +8,7 @@ import Card from '../../components/Card';
 import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import Modal from '../../components/Modal';
+import RowActionsMenu from '../../components/RowActionsMenu';
 import Select from '../../components/Select';
 import StatTile from '../../components/StatTile';
 import Table from '../../components/Table';
@@ -81,14 +82,13 @@ export default function BrokersTab() {
             label: 'Actions',
             align: 'center',
             render: (r) => (
-              <div className="flex justify-center gap-1 whitespace-nowrap">
-                <Button size="sm" variant="soft" icon={Eye} onClick={() => setDetailId(r.id)}>
-                  Details
-                </Button>
-                <Button size="sm" variant="secondary" icon={Edit3} onClick={() => open(r)}>
-                  Edit
-                </Button>
-              </div>
+              <RowActionsMenu
+                ariaLabel={`Actions for broker ${r.name}`}
+                items={[
+                  { label: 'Details', icon: Eye, onClick: () => setDetailId(r.id) },
+                  { label: 'Edit', icon: Edit3, onClick: () => open(r) },
+                ]}
+              />
             ),
           },
         ]}

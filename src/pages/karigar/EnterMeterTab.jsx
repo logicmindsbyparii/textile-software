@@ -10,6 +10,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import PeriodFilter, { BigSwitch } from '../../components/PeriodFilter';
+import RowActionsMenu from '../../components/RowActionsMenu';
 import Select from '../../components/Select';
 import Table from '../../components/Table';
 
@@ -543,23 +544,13 @@ export default function EnterMeterTab({ onAddKarigar }) {
                 render: (r) => {
                   const canEdit = canSupervisorEditDate(r.date, currentUser, state.settings).allowed;
                   return (
-                    <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-                      {canEdit && (
-                        <Button size="sm" variant="secondary" icon={Edit3} onClick={() => handleEdit(r)}>
-                          Edit
-                        </Button>
-                      )}
-                      {isAdmin && (
-                        <Button
-                          size="sm"
-                          variant="outlineDanger"
-                          icon={Trash2}
-                          onClick={() => setDeleteTarget(r)}
-                        >
-                          Remove
-                        </Button>
-                      )}
-                    </div>
+                    <RowActionsMenu
+                      ariaLabel={`Actions for ${r.karigarName}`}
+                      items={[
+                        canEdit && { label: 'Edit', icon: Edit3, onClick: () => handleEdit(r) },
+                        isAdmin && { label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => setDeleteTarget(r) },
+                      ]}
+                    />
                   );
                 },
               },

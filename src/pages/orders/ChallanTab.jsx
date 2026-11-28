@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ChevronDown, Edit3, FileDown, Plus, Printer, Save, Trash2, X } from 'lucide-react';
+import { AlertCircle, Edit3, FileDown, Plus, Printer, Save, Trash2, X } from 'lucide-react';
 import { useStore } from '../../store';
 import { formatDateDisplay, getTodayString, isDateInFilter } from '../../utils/dateUtils';
 import { formatQty, formatRupees, formatRupeesPdf, round2 } from '../../utils/formatters';
@@ -19,6 +19,7 @@ import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import PeriodFilter from '../../components/PeriodFilter';
 import PrintSheet from '../../components/PrintSheet';
+import RowActionsMenu from '../../components/RowActionsMenu';
 import Select from '../../components/Select';
 import Table from '../../components/Table';
 import { StatusBadge } from '../../components/PeriodFilter';
@@ -55,24 +56,7 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
   const [toDate, setToDate] = useState('');
   const [filterParty, setFilterParty] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [openMenu, setOpenMenu] = useState(null);
   const [sheet, setSheet] = useState(null);
-
-  useEffect(() => {
-    if (!openMenu) return undefined;
-    const close = () => setOpenMenu(null);
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', close, true);
-    window.addEventListener('resize', close);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
-    };
-  }, [openMenu]);
 
   // Mark Delivered on an order opens this form pre-filled
   useEffect(() => {
@@ -242,22 +226,6 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
       itemHead,
       itemRows: itemRows(c, false),
       filename: `Challan-${c.challanNo}.pdf`,
-    });
-  };
-  const toggleActionMenu = (row, buttonEl) => {
-    if (openMenu?.row?.id === row.id) {
-      setOpenMenu(null);
-      return;
-    }
-    const rect = buttonEl.getBoundingClientRect();
-    const estimatedHeight = isAdmin ? 172 : 92;
-    const openUp = rect.bottom + estimatedHeight + 8 > window.innerHeight && rect.top > estimatedHeight + 8;
-    const right = Math.max(8, window.innerWidth - rect.right);
-    setOpenMenu({
-      row,
-      right,
-      top: openUp ? undefined : rect.bottom + 4,
-      bottom: openUp ? window.innerHeight - rect.top + 4 : undefined,
     });
   };
   const donePrinting = useCallback(() => {
@@ -588,21 +556,17 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
                   key: 'actions',
                   label: 'Actions',
                   align: 'center',
-                  render: (r) => {
-                    const isOpen = openMenu?.row?.id === r.id;
-                    return (
-                      <Button
-                        size="sm"
-                        variant={isOpen ? 'primary' : 'secondary'}
-                        rightIcon={ChevronDown}
-                        aria-haspopup="menu"
-                        aria-expanded={isOpen}
-                        onClick={(e) => toggleActionMenu(r, e.currentTarget)}
-                      >
-                        Actions
-                      </Button>
-                    );
-                  },
+                  render: (r) => (
+                    <RowActionsMenu
+                      ariaLabel={`Actions for challan ${r.challanNo}`}
+                      items={[
+                        { label: 'Print', icon: Printer, onClick: () => printChallan(r) },
+                        { label: 'PDF', icon: FileDown, onClick: () => downloadChallanPdf(r) },
+                        isAdmin && { label: 'Edit', icon: Edit3, onClick: () => edit(r) },
+                        isAdmin && { label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => setDeleteTarget(r) },
+                      ]}
+                    />
+                  ),
                 },
               ]}
               data={challans}
@@ -612,76 +576,6 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
             />
           </div>
         </Card>
-
-        {openMenu?.row && (
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => setOpenMenu(null)} />
-            <div
-              role="menu"
-              aria-label={`Actions for challan ${openMenu.row.challanNo}`}
-              style={{ top: openMenu.top, bottom: openMenu.bottom, right: openMenu.right }}
-              className="fixed z-50 w-36 rounded-card border border-border bg-surface py-1 shadow-card"
-            >
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  const row = openMenu.row;
-                  setOpenMenu(null);
-                  printChallan(row);
-                }}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs sm:text-sm font-semibold text-text-main hover:bg-bg transition-colors"
-              >
-                <Printer className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                <span>Print</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  const row = openMenu.row;
-                  setOpenMenu(null);
-                  downloadChallanPdf(row);
-                }}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs sm:text-sm font-semibold text-text-main hover:bg-bg transition-colors"
-              >
-                <FileDown className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                <span>PDF</span>
-              </button>
-              {isAdmin && (
-                <>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      const row = openMenu.row;
-                      setOpenMenu(null);
-                      edit(row);
-                    }}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs sm:text-sm font-semibold text-text-main hover:bg-bg transition-colors"
-                  >
-                    <Edit3 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                    <span>Edit</span>
-                  </button>
-                  <div className="my-1 border-t border-border" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      const row = openMenu.row;
-                      setOpenMenu(null);
-                      setDeleteTarget(row);
-                    }}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs sm:text-sm font-semibold text-danger hover:bg-danger/10 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-danger flex-shrink-0" />
-                    <span>Remove</span>
-                  </button>
-                </>
-              )}
-            </div>
-          </>
-        )}
 
         <ConfirmDialog
           isOpen={Boolean(deleteTarget)}
