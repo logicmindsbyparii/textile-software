@@ -113,15 +113,15 @@ export default function Parties() {
   }, [historyParty, state, selectors]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">Parties</h1>
-          <p className="text-base font-medium text-text-muted mt-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Parties</h1>
+          <p className="text-sm font-medium text-text-muted mt-0.5">
             All Yarn Sellers and Cloth Customers in one place
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {tab === 'parties' && (
             <Button icon={Plus} onClick={openNewParty}>
               Add Party
@@ -160,24 +160,24 @@ export default function Parties() {
       {/* Search and Filter */}
       {tab === 'parties' && (
       <Card>
-        <div className="flex flex-wrap items-end gap-4 mb-5">
-          <div className="flex-1 basis-full sm:basis-auto sm:min-w-[240px]">
-            <label className="text-base font-bold text-text-main block mb-1.5">
+        <div className="flex flex-wrap items-end gap-3 mb-4">
+          <div className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]">
+            <label className="text-xs sm:text-sm font-bold text-text-main block mb-1">
               Search Parties
             </label>
             <div className="relative">
-              <Search className="w-5 h-5 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name, mobile, city or GST..."
-                className="w-full min-h-[44px] pl-11 pr-4 rounded border-2 border-border focus:border-primary bg-surface text-base font-semibold text-text-main"
+                className="w-full min-h-[36px] pl-9 pr-3 rounded border border-border focus:border-primary bg-surface text-sm font-semibold text-text-main"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {[
               { id: 'all', label: 'All Parties' },
               { id: 'seller', label: 'Yarn Sellers' },
@@ -187,7 +187,7 @@ export default function Parties() {
                 key={t.id}
                 type="button"
                 onClick={() => setTypeFilter(t.id)}
-                className={`min-h-[44px] px-4 rounded border-2 text-base font-bold cursor-pointer transition-colors ${
+                className={`min-h-[36px] px-3 rounded border text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
                   typeFilter === t.id
                     ? 'bg-primary text-surface border-primary'
                     : 'bg-bg text-text-main border-border hover:border-primary'
@@ -219,7 +219,7 @@ export default function Parties() {
               label: 'Type',
               render: (r) => (
                 <span
-                  className={`inline-block px-3 py-1 rounded text-sm font-extrabold border ${
+                  className={`inline-block px-2 py-0.5 rounded text-xs font-extrabold border whitespace-nowrap ${
                     r.type === 'seller'
                       ? 'border-primary text-primary bg-primary-light'
                       : 'border-info text-info bg-bg'
@@ -229,35 +229,35 @@ export default function Parties() {
                 </span>
               ),
             },
-            { key: 'mobile', label: 'Mobile' },
-            { key: 'gst', label: 'GST No', render: (r) => r.gst || '-' },
-            { key: 'city', label: 'City', render: (r) => r.city || '-' },
+            { key: 'mobile', label: 'Mobile', render: (r) => <span className="whitespace-nowrap">{r.mobile || '-'}</span> },
+            { key: 'gst', label: 'GST No', render: (r) => <span className="whitespace-nowrap">{r.gst || '-'}</span> },
+            { key: 'city', label: 'City', render: (r) => <span className="whitespace-nowrap">{r.city || '-'}</span> },
             {
               key: 'actions',
               label: 'Actions',
               align: 'center',
               render: (r) => (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                   <Button
+                    size="sm"
                     variant="soft"
                     icon={Eye}
-                    className="px-3 min-h-[38px]"
                     onClick={() => setHistoryParty(r)}
                   >
                     History
                   </Button>
                   <Button
+                    size="sm"
                     variant="secondary"
                     icon={Edit3}
-                    className="px-3 min-h-[38px]"
                     onClick={() => openEditParty(r)}
                   >
                     Edit
                   </Button>
                   <Button
+                    size="sm"
                     variant="outlineDanger"
                     icon={Trash2}
-                    className="px-3 min-h-[38px]"
                     onClick={() => handleTryDelete(r)}
                   >
                     Remove

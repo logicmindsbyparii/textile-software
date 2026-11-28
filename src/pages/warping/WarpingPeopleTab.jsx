@@ -82,7 +82,7 @@ export default function WarpingPeopleTab() {
                   label: 'Edit',
                   align: 'center',
                   render: (r) => (
-                    <Button variant="secondary" icon={Edit3} className="px-3 min-h-[38px]" onClick={() => open(r)}>
+                    <Button size="sm" variant="secondary" icon={Edit3} onClick={() => open(r)}>
                       Edit
                     </Button>
                   ),

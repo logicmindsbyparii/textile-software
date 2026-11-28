@@ -16,8 +16,8 @@ const HELP = {
     '4. Advance received is saved as a money receipt automatically.',
   ],
   challan: [
-    '1. A Challan is made when cloth or sarees leave the factory. Taka / Saree stock reduces automatically.',
-    '2. If the quantity is more than stock, saving is blocked with a clear message.',
+    '1. A Challan is made when cloth or sarees leave the factory. Taka / Saree stock adjusts automatically.',
+    '2. Any quantity can be entered even if stock is low or zero.',
     '3. Link an order to update its delivered quantity. Editing or removing a challan corrects stock.',
     '4. Use Print or PDF to give the challan with the goods.',
   ],
@@ -51,15 +51,15 @@ export default function Orders() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-4">
+      <div className="no-print flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">Orders</h1>
-          <p className="text-base font-medium text-text-muted mt-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Orders</h1>
+          <p className="text-sm font-medium text-text-muted mt-0.5">
             {isAdmin ? 'Customer orders, delivery urgency and delivery challans' : 'View customer orders, delivery dates and challans'}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {isAdmin && activeTab === 'orders' && (
             <Button icon={Plus} onClick={() => setOpenNewSignal((n) => n + 1)}>
               New Order

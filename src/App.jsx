@@ -16,7 +16,7 @@ import {
   Ruler,
   Settings as SettingsIcon,
   Shield,
-  Target,
+  Tags,
   X,
 } from 'lucide-react';
 import { StoreProvider, useStore } from './store';
@@ -30,11 +30,11 @@ import Yarn from './pages/Yarn';
 import KarigarWork from './pages/KarigarWork';
 import Orders from './pages/Orders';
 import Parties from './pages/Parties';
+import Qualities from './pages/Qualities';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import Money from './pages/Money';
 import Stock from './pages/Stock';
-import Targets from './pages/Targets';
 import Warping from './pages/Warping';
 
 const ADMIN_MENU = [
@@ -45,8 +45,8 @@ const ADMIN_MENU = [
   { label: 'Stock', path: '/stock', icon: Boxes },
   { label: 'Orders', path: '/orders', icon: ClipboardList },
   { label: 'Money', path: '/money', icon: IndianRupee },
-  { label: 'Targets', path: '/targets', icon: Target },
   { label: 'Parties', path: '/parties', icon: Building2 },
+  { label: 'Qualities', path: '/qualities', icon: Tags },
   { label: 'Reports', path: '/reports', icon: FileBarChart2 },
   { label: 'Settings', path: '/settings', icon: SettingsIcon },
 ];
@@ -118,7 +118,7 @@ function AppShell() {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -128,14 +128,14 @@ function AppShell() {
                 end={item.path === '/'}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 min-h-[44px] px-4 rounded text-base font-bold transition-colors ${
+                  `flex items-center gap-3 min-h-[38px] px-3 rounded text-sm font-bold transition-colors ${
                     isActive
-                      ? 'bg-primary-light text-primary border-2 border-primary font-extrabold'
-                      : 'bg-surface text-text-main border-2 border-transparent hover:bg-bg'
+                      ? 'bg-primary-light text-primary border border-primary font-extrabold'
+                      : 'bg-surface text-text-main border border-transparent hover:bg-bg'
                   }`
                 }
               >
-                <Icon className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />
+                <Icon className="w-4 h-4 flex-shrink-0 stroke-[2.2]" />
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -166,53 +166,53 @@ function AppShell() {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-30 bg-surface border-b border-border px-3 sm:px-6 py-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="no-print sticky top-0 z-30 bg-surface border-b border-border px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden min-w-[44px] min-h-[44px] rounded border-2 border-border bg-bg text-text-main flex items-center justify-center cursor-pointer"
+              className="lg:hidden min-w-[36px] min-h-[36px] rounded border border-border bg-bg text-text-main flex items-center justify-center cursor-pointer"
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-5 h-5" />
             </button>
-            <div className="hidden sm:block text-base font-bold text-text-muted truncate">
+            <div className="hidden sm:block text-sm font-bold text-text-muted truncate">
               {todayInfo.dayName}, {todayInfo.formatted}
             </div>
-            <div className="sm:hidden text-lg font-extrabold text-primary truncate">
+            <div className="sm:hidden text-base font-extrabold text-primary truncate">
               TanaBana
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded bg-bg border border-border text-base font-bold text-text-main">
+          <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded bg-bg border border-border text-sm font-bold text-text-main">
               {isAdmin ? (
-                <Shield className="w-5 h-5 text-primary" />
+                <Shield className="w-4 h-4 text-primary" />
               ) : (
-                <HardHat className="w-5 h-5 text-accent" />
+                <HardHat className="w-4 h-4 text-accent" />
               )}
               <span>{currentUser.name}</span>
             </div>
-            <Button variant="danger" icon={LogOut} onClick={logout} className="px-3 sm:px-4">
+            <Button size="sm" variant="danger" icon={LogOut} onClick={logout}>
               Logout
             </Button>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto min-w-0">
+        <main className="flex-1 p-3 sm:p-4 lg:p-5 max-w-7xl w-full mx-auto min-w-0">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/yarn" element={<Yarn />} />
             <Route path="/karigar-work" element={<KarigarWork />} />
             <Route path="/warping" element={<Warping />} />
             <Route path="/stock" element={<Stock />} />
-            <Route path="/targets" element={<Targets />} />
             <Route path="/orders" element={<Orders />} />
 
             {/* Admin Only Routes */}
             <Route path="/money" element={isAdmin ? <Money /> : <Navigate to="/" replace />} />
             <Route path="/parties" element={isAdmin ? <Parties /> : <Navigate to="/" replace />} />
+            <Route path="/qualities" element={isAdmin ? <Qualities /> : <Navigate to="/" replace />} />
             <Route path="/reports" element={isAdmin ? <Reports /> : <Navigate to="/" replace />} />
             <Route path="/settings" element={isAdmin ? <Settings /> : <Navigate to="/" replace />} />
 

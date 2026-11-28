@@ -21,12 +21,19 @@ export default function PrintSheet({ sheet, onDone }) {
       <PrintHeader title={sheet.title} subtitle={sheet.subtitle} />
       <table className="w-full border-collapse text-base mb-5">
         <tbody>
-          {sheet.details.map(([k, v]) => (
-            <tr key={k} className="border border-border">
-              <td className="px-3 py-2 font-bold w-1/3 bg-table-header">{k}</td>
-              <td className="px-3 py-2 font-semibold">{v}</td>
-            </tr>
-          ))}
+          {sheet.details.map(([k, v]) => {
+            const isGrandTotal = k === 'Final Grand Total';
+            return (
+              <tr key={k} className={`border border-border ${isGrandTotal ? 'bg-primary-light' : ''}`}>
+                <td className={`px-3 py-2 font-bold w-1/3 ${isGrandTotal ? 'bg-primary-light text-primary text-lg' : 'bg-table-header'}`}>
+                  {k}
+                </td>
+                <td className={`px-3 py-2 ${isGrandTotal ? 'font-extrabold text-primary text-lg' : 'font-semibold'}`}>
+                  {v}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       {sheet.itemHead && sheet.itemRows?.length > 0 && (

@@ -49,29 +49,29 @@ export default function ProfitLossTab() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-wrap items-end justify-between gap-3 bg-surface p-3 rounded-card border border-border shadow-soft">
-        <div className="flex flex-wrap items-end gap-3">
+    <div className="space-y-4">
+      <div className="no-print flex flex-wrap items-end justify-between gap-3 bg-surface p-2.5 rounded-card border border-border shadow-soft">
+        <div className="flex flex-wrap items-end gap-2.5">
           <PeriodFilter value={period} onChange={setPeriod} options={PERIODS} fromDate={fromDate} toDate={toDate} onFromChange={setFromDate} onToChange={setToDate} />
         </div>
         <ExportBar title="Profit and Loss" subtitle={periodLabel} columns={plColumns} rows={plRows(pl)} filename="profit-loss" />
       </div>
 
-      <div className="print-container space-y-6">
+      <div className="print-container space-y-4">
         <PrintHeader title="Profit and Loss" subtitle={periodLabel} />
         <div
-          className={`rounded-card border-2 p-5 flex items-center justify-between gap-4 ${
+          className={`rounded-card border-2 p-3.5 flex items-center justify-between gap-3 ${
             isProfit ? 'border-success bg-surface text-success' : 'border-danger bg-surface text-danger'
           }`}
         >
           <div>
-            <div className="text-lg font-extrabold">{isProfit ? 'Profit' : 'Loss'} ({periodLabel})</div>
-            <div className="text-3xl font-extrabold mt-1">{formatRupees(Math.abs(pl.result))}</div>
-            <div className="text-sm font-semibold text-text-muted mt-1">Income − Cost. Salaries are counted as earned from work entries.</div>
+            <div className="text-sm sm:text-base font-extrabold">{isProfit ? 'Profit' : 'Loss'} ({periodLabel})</div>
+            <div className="text-xl sm:text-2xl font-extrabold mt-0.5">{formatRupees(Math.abs(pl.result))}</div>
+            <div className="text-xs font-semibold text-text-muted mt-0.5">Income − Cost. Salaries are counted as earned from work entries.</div>
           </div>
-          {isProfit ? <TrendingUp className="w-12 h-12 flex-shrink-0" /> : <TrendingDown className="w-12 h-12 flex-shrink-0" />}
+          {isProfit ? <TrendingUp className="w-8 h-8 flex-shrink-0" /> : <TrendingDown className="w-8 h-8 flex-shrink-0" />}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {list('Income', pl.income, pl.totalIncome, 'text-success')}
           {list('Cost', pl.cost, pl.totalCost, 'text-danger')}
         </div>

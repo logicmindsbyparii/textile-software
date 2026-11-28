@@ -31,7 +31,7 @@ export default function LedgerTab() {
   const title = `Party Ledger - ${party?.name || ''}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="no-print bg-surface p-3 rounded-card border border-border shadow-soft">
         <Select
           label="Choose Party"
@@ -44,7 +44,7 @@ export default function LedgerTab() {
       </div>
 
       {party && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <StatTile label="Total Debit" value={formatRupees(ledger.totalDebit)} />
           <StatTile label="Total Credit" value={formatRupees(ledger.totalCredit)} />
           <StatTile label="Closing Balance" value={balLabel(ledger.closing)} tone={ledger.closing > 0 ? 'primary' : ledger.closing < 0 ? 'danger' : 'default'} />

@@ -168,8 +168,8 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2 bg-surface p-3 rounded-card border border-border shadow-soft">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-1.5 bg-surface p-2.5 rounded-card border border-border shadow-soft">
         {[
           { id: 'all', label: 'All' },
           { id: 'pending', label: 'Pending' },
@@ -180,7 +180,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             key={f.id}
             type="button"
             onClick={() => setStatusFilter(f.id)}
-            className={`min-h-[40px] px-4 rounded border-2 text-base font-bold cursor-pointer transition-colors ${
+            className={`min-h-[32px] px-3 rounded border text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
               statusFilter === f.id ? 'bg-primary text-surface border-primary' : 'bg-bg text-text-main border-border hover:border-primary'
             }`}
           >
@@ -190,11 +190,11 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
       </div>
 
       {sortedOrders.length === 0 ? (
-        <div className="bg-surface border-2 border-dashed border-border rounded-card py-12 px-6 text-center flex flex-col items-center justify-center gap-3">
-          <div className="w-16 h-16 rounded-full bg-bg border border-border flex items-center justify-center text-text-muted">
-            <Inbox className="w-8 h-8" />
+        <div className="bg-surface border-2 border-dashed border-border rounded-card py-8 px-4 text-center flex flex-col items-center justify-center gap-2.5">
+          <div className="w-12 h-12 rounded-full bg-bg border border-border flex items-center justify-center text-text-muted">
+            <Inbox className="w-6 h-6" />
           </div>
-          <p className="text-lg font-bold text-text-main">No orders match this filter yet.</p>
+          <p className="text-base font-bold text-text-main">No orders match this filter yet.</p>
           {isAdmin && (
             <Button icon={Plus} onClick={openNewOrder}>
               Add first entry
@@ -202,7 +202,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {sortedOrders.map((order) => {
             const { urgency, fin, party } = order;
             const u = unit(order);
@@ -221,92 +221,92 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             const BadgeIcon = badgeConfig.icon;
 
             return (
-              <div key={order.id} className={`bg-surface border-2 ${borderTone} rounded-card shadow-soft p-3 sm:p-4`}>
-                <div className="flex flex-col gap-3">
-                  <div className="space-y-2 min-w-0">
+              <div key={order.id} className={`bg-surface border-2 ${borderTone} rounded-card shadow-soft p-3`}>
+                <div className="flex flex-col gap-2.5">
+                  <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded text-sm font-extrabold ${badgeConfig.bg}`}>
-                        <BadgeIcon className="w-4 h-4" />
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-extrabold ${badgeConfig.bg}`}>
+                        <BadgeIcon className="w-3.5 h-3.5" />
                         <span>{badgeConfig.text}</span>
                       </span>
                       {fin.isPartlyDelivered && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border-2 border-info text-info bg-bg text-sm font-extrabold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-info text-info bg-bg text-xs font-extrabold">
                           Partly delivered ({formatQty(fin.delivered)} / {formatQty(fin.required)} {u})
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border text-sm font-bold text-text-muted">
-                        {order.itemType === 'saree' ? <Layers className="w-4 h-4" /> : <Ruler className="w-4 h-4" />}
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border text-xs font-bold text-text-muted">
+                        {order.itemType === 'saree' ? <Layers className="w-3.5 h-3.5" /> : <Ruler className="w-3.5 h-3.5" />}
                         {order.itemType === 'saree' ? 'Saree' : 'Cloth'}
                       </span>
-                      <span className="text-sm font-bold text-text-muted">Order: {formatDateDisplay(order.orderDate)}</span>
+                      <span className="text-xs font-bold text-text-muted">Order: {formatDateDisplay(order.orderDate)}</span>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-x-4 gap-y-3 pt-1 [&>div]:min-w-0 [&>div>div]:break-words">
+                    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-x-4 gap-y-2 pt-0.5 [&>div]:min-w-0 [&>div>div]:break-words">
                       <div>
-                        <div className="text-sm font-bold text-text-muted">Party</div>
-                        <div className="text-lg font-extrabold text-text-main">{order.partyName}</div>
-                        {party?.city && <div className="text-sm font-medium text-text-muted">{party.city}</div>}
-                        {order.brokerName && <div className="text-sm font-medium text-text-muted">Broker: {order.brokerName}</div>}
+                        <div className="text-xs font-bold text-text-muted">Party</div>
+                        <div className="text-base font-extrabold text-text-main">{order.partyName}</div>
+                        {party?.city && <div className="text-xs font-medium text-text-muted">{party.city}</div>}
+                        {order.brokerName && <div className="text-xs font-medium text-text-muted">Broker: {order.brokerName}</div>}
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-text-muted">{order.itemType === 'saree' ? 'Saree' : 'Cloth Quality'}</div>
-                        <div className="text-lg font-bold text-text-main">
+                        <div className="text-xs font-bold text-text-muted">{order.itemType === 'saree' ? 'Saree' : 'Cloth Quality'}</div>
+                        <div className="text-base font-bold text-text-main">
                           {order.itemType === 'saree' ? `${order.designNo} • ${order.quality}` : order.quality}
                         </div>
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-text-muted">{order.itemType === 'saree' ? 'Pieces' : 'Meter'}</div>
-                        <div className="text-lg font-extrabold text-primary">
+                        <div className="text-xs font-bold text-text-muted">{order.itemType === 'saree' ? 'Pieces' : 'Meter'}</div>
+                        <div className="text-base font-extrabold text-primary">
                           {formatQty(fin.required)} {u}
                         </div>
                         {fin.delivered > 0 && fin.delivered < fin.required && (
-                          <div className="text-sm font-bold text-info">
+                          <div className="text-xs font-bold text-info">
                             Left: {formatQty(fin.remainingMeter)} {u}
                           </div>
                         )}
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-text-muted">Deliver by</div>
+                        <div className="text-xs font-bold text-text-muted">Deliver by</div>
                         <div
-                          className={`text-lg font-extrabold ${
+                          className={`text-base font-extrabold ${
                             urgency === 'overdue' ? 'text-danger' : urgency === 'due_soon' ? 'text-accent' : 'text-text-main'
                           }`}
                         >
                           {formatDateDisplay(order.deliveryDate)}
                         </div>
-                        <div className="text-sm font-semibold text-text-muted">Status: {order.status}</div>
+                        <div className="text-xs font-semibold text-text-muted">Status: {order.status}</div>
                       </div>
                       {isAdmin && (
                         <div>
-                          <div className="text-sm font-bold text-text-muted">Balance</div>
-                          <div className="text-lg font-extrabold text-text-main">{formatRupees(fin.balance)}</div>
-                          <div className="text-sm font-medium text-text-muted">Total: {formatRupees(fin.totalAmount)}</div>
+                          <div className="text-xs font-bold text-text-muted">Balance</div>
+                          <div className="text-base font-extrabold text-text-main">{formatRupees(fin.balance)}</div>
+                          <div className="text-xs font-medium text-text-muted">Total: {formatRupees(fin.totalAmount)}</div>
                         </div>
                       )}
                     </div>
 
-                    {order.remarks && <p className="text-sm font-medium text-text-muted pt-1">Note: {order.remarks}</p>}
+                    {order.remarks && <p className="text-xs font-medium text-text-muted pt-0.5">Note: {order.remarks}</p>}
                   </div>
 
                   {isAdmin && (
-                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-3 border-t border-border">
+                    <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
                       {order.status !== 'Delivered' && order.status !== 'Cancelled' && (
-                        <Button variant="success" icon={Truck} className="col-span-2 sm:col-span-1 min-h-[40px]" onClick={() => onMakeChallan(order)}>
+                        <Button size="sm" variant="success" icon={Truck} onClick={() => onMakeChallan(order)}>
                           Mark Delivered
                         </Button>
                       )}
                       <Button
+                        size="sm"
                         variant="soft"
                         icon={FileText}
-                        className="col-span-2 sm:col-span-1 min-h-[40px]"
                         onClick={() => exportOrderSlipPdf({ order, party })}
                       >
                         PDF Slip
                       </Button>
-                      <Button variant="secondary" icon={Edit3} className="min-h-[40px]" onClick={() => openEditOrder(order)}>
+                      <Button size="sm" variant="secondary" icon={Edit3} onClick={() => openEditOrder(order)}>
                         Edit
                       </Button>
-                      <Button variant="outlineDanger" icon={Trash2} className="min-h-[40px]" onClick={() => setDeleteTarget(order)}>
+                      <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTarget(order)}>
                         Remove
                       </Button>
                     </div>
@@ -360,7 +360,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <DateBox label="Order Date" required value={orderForm.orderDate} onChange={(e) => setOrderForm({ ...orderForm, orderDate: e.target.value })} />
             <DateBox
               label="Deliver by"
@@ -371,7 +371,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             />
           </div>
 
-          <div className={`grid grid-cols-1 gap-4 ${isSaree ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
+          <div className={`grid grid-cols-1 gap-3 ${isSaree ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
             {isSaree && (
               <Input
                 label="Saree Design No"
@@ -411,7 +411,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <Input label="Total Amount" readOnly value={formatRupees(formTotal)} inputClassName="text-primary" helper={`Automatic = ${isSaree ? 'Pieces' : 'Meter'} × Rate`} />
             <Input
               label="Advance Received (₹)"
@@ -426,7 +426,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             <Input label="Balance" readOnly value={formatRupees(formBalance)} helper="Automatic = Total − Advance" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <Select
               label="Broker"
               value={orderForm.brokerId}
@@ -446,12 +446,12 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
           </div>
 
           {orderError && (
-            <div className="p-3.5 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <div className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{orderError}</span>
             </div>
           )}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2 pt-1">
             <Button variant="secondary" icon={X} onClick={closeOrderModal}>
               Cancel
             </Button>
@@ -463,7 +463,7 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
       </Modal>
 
       <Modal isOpen={partyModalOpen} onClose={() => setPartyModalOpen(false)} title="Add New Customer" maxWidth="max-w-lg">
-        <form onSubmit={handleSaveNewCustomer} className="space-y-4">
+        <form onSubmit={handleSaveNewCustomer} className="space-y-3">
           <Input label="Party Name" required value={partyForm.name} onChange={(e) => setPartyForm({ ...partyForm, name: e.target.value })} placeholder="Example: Navrang Textile House" />
           <Input label="Mobile Number" required value={partyForm.mobile} onChange={(e) => setPartyForm({ ...partyForm, mobile: e.target.value })} placeholder="10-digit mobile number" />
           <div>
@@ -474,20 +474,20 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
               placeholder="Optional (15 characters)"
             />
             {!gstCheck.valid && (
-              <div className="mt-2 p-3 rounded border-2 border-accent bg-bg text-accent text-sm font-bold flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+              <div className="mt-1.5 p-2.5 rounded border border-accent bg-bg text-accent text-xs font-bold flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                 <span>{gstCheck.warning}</span>
               </div>
             )}
           </div>
           <Input label="City" value={partyForm.city} onChange={(e) => setPartyForm({ ...partyForm, city: e.target.value })} placeholder="Example: Surat" />
           {partyError && (
-            <div className="p-3 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <div className="p-2.5 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{partyError}</span>
             </div>
           )}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2 pt-1">
             <Button variant="secondary" icon={X} onClick={() => setPartyModalOpen(false)}>
               Cancel
             </Button>

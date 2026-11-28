@@ -61,11 +61,11 @@ export default function Money() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-4">
+      <div className="no-print flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">Money</h1>
-          <p className="text-base font-medium text-text-muted mt-1">Collection, receipts, payments, expenses and accounts</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Money</h1>
+          <p className="text-sm font-medium text-text-muted mt-0.5">Collection, receipts, payments, expenses and accounts</p>
         </div>
         <HelpButton title="Money Help" lines={HELP[activeTab]} />
       </div>

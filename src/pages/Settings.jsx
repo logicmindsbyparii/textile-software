@@ -1,11 +1,8 @@
 import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
-  Check,
   Download,
-  Edit3,
   KeyRound,
-  Plus,
   RotateCcw,
   Save,
   Trash2,
@@ -14,7 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../store';
-import { MACHINE_TYPES } from '../store/selectors';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -36,12 +32,7 @@ export default function Settings() {
 
   const fileInputRef = useRef(null);
 
-  // Qualities state
-  const [newYarnQuality, setNewYarnQuality] = useState('');
-  const [newClothQuality, setNewClothQuality] = useState('');
-  const [newSareeQuality, setNewSareeQuality] = useState('');
   const [creditDays, setCreditDays] = useState(String(state.settings?.creditDays ?? 30));
-  const [editingQuality, setEditingQuality] = useState(null); // { type: 'yarn' | 'cloth', oldName, newName }
 
   // Users Modal
   const [userModalOpen, setUserModalOpen] = useState(false);
@@ -57,36 +48,6 @@ export default function Settings() {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [deleteUserTarget, setDeleteUserTarget] = useState(null);
 
-  const handleAddYarnQuality = (e) => {
-    e.preventDefault();
-    const res = actions.addYarnQuality(newYarnQuality);
-    if (!res.ok) {
-      showToast(res.error, 'danger');
-      return;
-    }
-    setNewYarnQuality('');
-  };
-
-  const handleAddClothQuality = (e) => {
-    e.preventDefault();
-    const res = actions.addClothQuality(newClothQuality);
-    if (!res.ok) {
-      showToast(res.error, 'danger');
-      return;
-    }
-    setNewClothQuality('');
-  };
-
-  const handleAddSareeQuality = (e) => {
-    e.preventDefault();
-    const res = actions.addSareeQuality(newSareeQuality);
-    if (!res.ok) {
-      showToast(res.error, 'danger');
-      return;
-    }
-    setNewSareeQuality('');
-  };
-
   const handleSaveCreditDays = (e) => {
     e.preventDefault();
     const days = Math.round(Number(creditDays));
@@ -95,22 +56,6 @@ export default function Settings() {
       return;
     }
     actions.updateSettings({ creditDays: days });
-  };
-
-  const handleSaveRenameQuality = (e) => {
-    e.preventDefault();
-    if (!editingQuality) return;
-    const res =
-      editingQuality.type === 'yarn'
-        ? actions.renameYarnQuality(editingQuality.oldName, editingQuality.newName)
-        : editingQuality.type === 'saree'
-        ? actions.renameSareeQuality(editingQuality.oldName, editingQuality.newName)
-        : actions.renameClothQuality(editingQuality.oldName, editingQuality.newName);
-    if (!res.ok) {
-      showToast(res.error, 'danger');
-      return;
-    }
-    setEditingQuality(null);
   };
 
   const handleSaveUser = (e) => {
@@ -164,137 +109,22 @@ export default function Settings() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">Settings</h1>
-          <p className="text-base font-medium text-text-muted mt-1">
-            Manage yarn and cloth qualities, user PINs, supervisor rules, and factory backups
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Settings</h1>
+          <p className="text-sm font-medium text-text-muted mt-0.5">
+            Manage user PINs, supervisor rules, and factory backups
           </p>
         </div>
         <HelpButton
           title="Settings Page Help"
           lines={[
-            '1. Add or rename Yarn, Cloth and Saree Qualities used across your factory.',
-            '2. Set the Warping rate and Credit days (used for overdue collection).',
-            '3. Add Supervisors or change 4-digit login PINs for Admin and Supervisors.',
-            '4. Download JSON backup regularly so your browser data is always safe.',
+            '1. Set the Warping rate and Credit days (used for overdue collection).',
+            '2. Add Supervisors or change 4-digit login PINs for Admin and Supervisors.',
+            '3. Download JSON backup regularly so your browser data is always safe.',
           ]}
         />
-      </div>
-
-      {/* Qualities Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Yarn Qualities" subtitle="Used in Yarn Bill and Yarn Stock">
-          <form onSubmit={handleAddYarnQuality} className="flex flex-wrap gap-3 mb-4">
-            <Input
-              className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
-              value={newYarnQuality}
-              onChange={(e) => setNewYarnQuality(e.target.value)}
-              placeholder="New Yarn Quality (e.g. 80s Cotton)"
-            />
-            <Button type="submit" icon={Plus}>
-              Add
-            </Button>
-          </form>
-          <div className="space-y-2">
-            {(state.yarnQualities || []).map((q) => (
-              <div
-                key={q}
-                className="flex items-center justify-between gap-3 px-4 py-3 rounded border border-border bg-bg"
-              >
-                <span className="text-base font-bold text-text-main">{q}</span>
-                <Button
-                  variant="secondary"
-                  icon={Edit3}
-                  className="px-3 min-h-[38px]"
-                  onClick={() =>
-                    setEditingQuality({ type: 'yarn', oldName: q, newName: q })
-                  }
-                >
-                  Edit
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card title="Cloth Qualities" subtitle="Used in Karigar Work, Orders, and Cloth Stock">
-          <form onSubmit={handleAddClothQuality} className="flex flex-wrap gap-3 mb-4">
-            <Input
-              className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
-              value={newClothQuality}
-              onChange={(e) => setNewClothQuality(e.target.value)}
-              placeholder='New Cloth Quality (e.g. Cotton 58")'
-            />
-            <Button type="submit" icon={Plus}>
-              Add
-            </Button>
-          </form>
-          <div className="space-y-2">
-            {(state.clothQualities || []).map((q) => (
-              <div
-                key={q}
-                className="flex items-center justify-between gap-3 px-4 py-3 rounded border border-border bg-bg"
-              >
-                <span className="text-base font-bold text-text-main">{q}</span>
-                <Button
-                  variant="secondary"
-                  icon={Edit3}
-                  className="px-3 min-h-[38px]"
-                  onClick={() =>
-                    setEditingQuality({ type: 'cloth', oldName: q, newName: q })
-                  }
-                >
-                  Edit
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card title="Saree Qualities" subtitle="Used in Saree entries, Saree Stock, Orders and Challans">
-          <form onSubmit={handleAddSareeQuality} className="flex flex-wrap gap-3 mb-4">
-            <Input
-              className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
-              value={newSareeQuality}
-              onChange={(e) => setNewSareeQuality(e.target.value)}
-              placeholder="New Saree Quality (e.g. Silk Jacquard)"
-            />
-            <Button type="submit" icon={Plus}>
-              Add
-            </Button>
-          </form>
-          <div className="space-y-2">
-            {(state.sareeQualities || []).length === 0 && (
-              <p className="text-base font-semibold text-text-muted">No saree qualities yet.</p>
-            )}
-            {(state.sareeQualities || []).map((q) => (
-              <div key={q} className="flex items-center justify-between gap-3 px-4 py-3 rounded border border-border bg-bg">
-                <span className="text-base font-bold text-text-main">{q}</span>
-                <Button
-                  variant="secondary"
-                  icon={Edit3}
-                  className="px-3 min-h-[38px]"
-                  onClick={() => setEditingQuality({ type: 'saree', oldName: q, newName: q })}
-                >
-                  Edit
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card title="Machine Types" subtitle="These types are fixed">
-          <div className="space-y-2">
-            {MACHINE_TYPES.map((t) => (
-              <div key={t} className="px-4 py-3 rounded border border-border bg-bg text-base font-bold text-text-main">
-                {t}
-                {t === 'Rapier Jacquard' && <span className="text-sm font-semibold text-text-muted"> (used for sarees)</span>}
-              </div>
-            ))}
-          </div>
-        </Card>
       </div>
 
       {/* Users & PINs */}
@@ -303,6 +133,7 @@ export default function Settings() {
         subtitle="Add Supervisors or change login PINs"
         rightAction={
           <Button
+            size="sm"
             icon={UserPlus}
             onClick={() => {
               setUserError('');
@@ -310,7 +141,7 @@ export default function Settings() {
               setUserModalOpen(true);
             }}
           >
-            + Add Supervisor
+            Add Supervisor
           </Button>
         }
       >
@@ -342,11 +173,11 @@ export default function Settings() {
               label: 'Actions',
               align: 'center',
               render: (r) => (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                   <Button
+                    size="sm"
                     variant="secondary"
                     icon={KeyRound}
-                    className="px-3 min-h-[38px]"
                     onClick={() => {
                       setUserError('');
                       setUserForm({ id: r.id, name: r.name, pin: r.pin, role: r.role });
@@ -357,9 +188,9 @@ export default function Settings() {
                   </Button>
                   {r.role !== 'admin' && (
                     <Button
+                      size="sm"
                       variant="outlineDanger"
                       icon={Trash2}
-                      className="px-3 min-h-[38px]"
                       onClick={() => setDeleteUserTarget(r)}
                     >
                       Remove
@@ -374,23 +205,23 @@ export default function Settings() {
       </Card>
 
       {/* Supervisor Date Limit + Backup */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card
           title="Supervisor Backdate Limit"
           subtitle="How many past days a Supervisor can enter or edit"
         >
-          <form onSubmit={handleSaveBackdateDays} className="flex flex-wrap items-end gap-4">
+          <form onSubmit={handleSaveBackdateDays} className="flex flex-wrap items-end gap-3">
             <Input
               label="Days a Supervisor can go back"
               type="number"
               min="0"
               max="30"
-              className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]"
+              className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
               value={backdateDays}
               onChange={(e) => setBackdateDays(e.target.value)}
               helper="Default is 2 days. Set 0 for today only."
             />
-            <div className="pb-6">
+            <div className="pb-5">
               <Button type="submit" icon={Save}>
                 Save Rule
               </Button>
@@ -400,20 +231,20 @@ export default function Settings() {
 
         <Card
           title="Warping Rate"
-          subtitle="Default rate per meter filled in a new Warping Bill"
+          subtitle="Default rate per meter filled in Daily Beam Entry"
         >
-          <form onSubmit={handleSaveWarpRate} className="flex flex-wrap items-end gap-4">
+          <form onSubmit={handleSaveWarpRate} className="flex flex-wrap items-end gap-3">
             <Input
               label="Rate per Meter (₹)"
               type="number"
               step="0.01"
               min="0"
-              className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]"
+              className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
               value={warpRate}
               onChange={(e) => setWarpRate(e.target.value)}
               helper="Old bills keep their own saved rate"
             />
-            <div className="pb-6">
+            <div className="pb-5">
               <Button type="submit" icon={Save}>
                 Save Rate
               </Button>
@@ -422,18 +253,18 @@ export default function Settings() {
         </Card>
 
         <Card title="Credit Days" subtitle="Maal bills become overdue after these many days">
-          <form onSubmit={handleSaveCreditDays} className="flex flex-wrap items-end gap-4">
+          <form onSubmit={handleSaveCreditDays} className="flex flex-wrap items-end gap-3">
             <Input
               label="Days to pay"
               type="number"
               min="0"
               max="365"
-              className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]"
+              className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
               value={creditDays}
               onChange={(e) => setCreditDays(e.target.value)}
               helper="Due date = challan / bill date + these days. Yarn bills use their own Due Date if given."
             />
-            <div className="pb-6">
+            <div className="pb-5">
               <Button type="submit" icon={Save}>
                 Save Days
               </Button>
@@ -485,40 +316,6 @@ export default function Settings() {
           </div>
         </Card>
       </div>
-
-      {/* Rename Quality Modal */}
-      <Modal
-        isOpen={Boolean(editingQuality)}
-        onClose={() => setEditingQuality(null)}
-        title="Rename Quality"
-        subtitle="All past entries with this quality will also update automatically"
-        maxWidth="max-w-md"
-      >
-        {editingQuality && (
-          <form onSubmit={handleSaveRenameQuality} className="space-y-4">
-            <Input
-              label="Quality Name"
-              required
-              value={editingQuality.newName}
-              onChange={(e) =>
-                setEditingQuality({ ...editingQuality, newName: e.target.value })
-              }
-            />
-            <div className="flex justify-end gap-3">
-              <Button
-                variant="secondary"
-                icon={X}
-                onClick={() => setEditingQuality(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" icon={Check}>
-                Save Name
-              </Button>
-            </div>
-          </form>
-        )}
-      </Modal>
 
       {/* Add / Edit User Modal */}
       <Modal

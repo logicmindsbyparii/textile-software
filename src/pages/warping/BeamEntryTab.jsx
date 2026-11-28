@@ -4,7 +4,7 @@ import { useStore } from '../../store';
 import { canSupervisorEditDate } from '../../store/actions';
 import { warpingTypeLabel } from '../../store/selectors';
 import { addDays, formatDateDisplay, formatTimeDisplay, getTodayString, isDateInFilter } from '../../utils/dateUtils';
-import { formatQty, round2 } from '../../utils/formatters';
+import { formatQty, formatRupees, round2 } from '../../utils/formatters';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -20,10 +20,10 @@ export default function BeamEntryTab() {
   const minDate = isAdmin ? undefined : addDays(today, -Number(state.settings?.supervisorBackdateDays ?? 2));
 
   const peopleMap = useMemo(() => new Map((state.warpingPeople || []).map((p) => [p.id, p])), [state.warpingPeople]);
-  const partyMap = useMemo(() => new Map((state.parties || []).map((p) => [p.id, p])), [state.parties]);
   const warpBillMap = useMemo(() => selectors.selectBeamBillMap(state, 'warping'), [state, selectors]);
   const beamBillMap = useMemo(() => selectors.selectBeamBillMap(state, 'beam'), [state, selectors]);
   const activePeople = (state.warpingPeople || []).filter((p) => p.status !== 'Left');
+  const defaultRate = Number(state.settings?.warpingRatePerMeter) > 0 ? String(state.settings.warpingRatePerMeter) : '';
 
   const emptyForm = () => ({
     id: null,
@@ -32,7 +32,7 @@ export default function BeamEntryTab() {
     beamNo: '',
     material: state.yarnQualities?.[0] || '',
     meter: '',
-    partyId: '',
+    rate: defaultRate,
     remarks: '',
   });
   const [form, setForm] = useState(emptyForm);
@@ -44,6 +44,8 @@ export default function BeamEntryTab() {
   const [filterPerson, setFilterPerson] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
+  const autoAmount = round2(Number(form.meter || 0) * Number(form.rate || 0));
+
   const submit = (addAnother) => {
     setError('');
     const res = actions.saveBeamEntry(form);
@@ -53,7 +55,7 @@ export default function BeamEntryTab() {
     }
     setForm(
       addAnother
-        ? { ...emptyForm(), date: form.date, personId: form.personId, material: form.material, partyId: form.partyId }
+        ? { ...emptyForm(), date: form.date, personId: form.personId, material: form.material, rate: form.rate }
         : emptyForm()
     );
   };
@@ -67,18 +69,22 @@ export default function BeamEntryTab() {
       beamNo: r.beamNo,
       material: r.material,
       meter: String(r.meter),
-      partyId: r.partyId || '',
+      rate: r.rate !== undefined && r.rate !== null ? String(r.rate) : defaultRate,
       remarks: r.remarks || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const decorate = (b) => ({
-    ...b,
-    personName: peopleMap.get(b.personId)?.name || 'Unknown',
-    partyName: partyMap.get(b.partyId)?.name || '-',
-    billInfo: [warpBillMap.get(b.id), beamBillMap.get(b.id)].filter(Boolean).join(', ') || '-',
-  });
+  const decorate = (b) => {
+    const rate = round2(b.rate || 0);
+    return {
+      ...b,
+      personName: peopleMap.get(b.personId)?.name || 'Unknown',
+      rate,
+      amount: round2(Number(b.meter || 0) * rate),
+      billInfo: [warpBillMap.get(b.id), beamBillMap.get(b.id)].filter(Boolean).join(', ') || '-',
+    };
+  };
 
   const todayList = useMemo(
     () =>
@@ -87,7 +93,7 @@ export default function BeamEntryTab() {
         .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
         .map(decorate),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.beamEntries, today, peopleMap, partyMap, warpBillMap, beamBillMap]
+    [state.beamEntries, today, peopleMap, warpBillMap, beamBillMap]
   );
   const todayByPerson = useMemo(() => {
     const map = new Map();
@@ -103,26 +109,28 @@ export default function BeamEntryTab() {
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''))
         .map(decorate),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.beamEntries, period, fromDate, toDate, filterPerson, peopleMap, partyMap, warpBillMap, beamBillMap]
+    [state.beamEntries, period, fromDate, toDate, filterPerson, peopleMap, warpBillMap, beamBillMap]
   );
   const historyMeter = round2(history.reduce((s, b) => s + Number(b.meter || 0), 0));
+  const historyAmount = round2(history.reduce((s, b) => s + Number(b.amount || 0), 0));
 
   const baseColumns = [
-    { key: 'beamNo', label: 'Beam No', render: (r) => <span className="font-extrabold">{r.beamNo}</span> },
+    { key: 'beamNo', label: 'Beam No', render: (r) => <span className="font-extrabold whitespace-nowrap">{r.beamNo}</span> },
     { key: 'personName', label: 'Person' },
     { key: 'material', label: 'Material' },
-    { key: 'meter', label: 'Total Meter', align: 'right', render: (r) => <span className="font-bold">{formatQty(r.meter)} m</span> },
-    { key: 'partyName', label: 'Party' },
+    { key: 'meter', label: 'Total Meter', align: 'right', render: (r) => <span className="font-bold whitespace-nowrap">{formatQty(r.meter)} m</span> },
+    { key: 'rate', label: 'Rate', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.rate)}</span> },
+    { key: 'amount', label: 'Amount', align: 'right', render: (r) => <span className="font-extrabold whitespace-nowrap">{formatRupees(r.amount)}</span> },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card
         title={form.id ? `Edit Beam ${form.beamNo}` : 'Daily Beam Entry'}
         subtitle="Enter each beam when it is completed"
         rightAction={
           form.id ? (
-            <Button variant="secondary" icon={X} onClick={() => { setForm(emptyForm()); setError(''); }}>
+            <Button size="sm" variant="secondary" icon={X} onClick={() => { setForm(emptyForm()); setError(''); }}>
               Cancel Edit
             </Button>
           ) : null
@@ -134,9 +142,9 @@ export default function BeamEntryTab() {
             e.preventDefault();
             submit(false);
           }}
-          className="space-y-4"
+          className="space-y-3"
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <DateBox
               label="Date"
               required
@@ -164,7 +172,7 @@ export default function BeamEntryTab() {
               helper="Each beam number can be used only once"
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <Select
               label="Material / Yarn Quality"
               required
@@ -184,13 +192,23 @@ export default function BeamEntryTab() {
               placeholder="0"
               helper="Total meter on this beam"
             />
-            <Select
-              label="Party"
-              value={form.partyId}
-              onChange={(e) => setForm({ ...form, partyId: e.target.value })}
-              placeholder="No party (optional)"
-              options={(state.parties || []).map((p) => ({ value: p.id, label: p.name }))}
-              helper="Optional. Needed to bill this beam to a party"
+            <Input
+              label="Rate per Meter (₹)"
+              required
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.rate}
+              onChange={(e) => setForm({ ...form, rate: e.target.value })}
+              placeholder="0"
+              helper={Number(state.settings?.warpingRatePerMeter) > 0 ? 'Default from Settings' : 'Price per meter in rupees'}
+            />
+            <Input
+              label="Amount"
+              readOnly
+              value={formatRupees(autoAmount)}
+              inputClassName="text-primary"
+              helper="Automatic = Meter × Rate"
             />
           </div>
           <Input
@@ -200,13 +218,13 @@ export default function BeamEntryTab() {
             placeholder="Optional note..."
           />
           {error && (
-            <div role="alert" className="p-4 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2.5">
-              <AlertCircle className="w-6 h-6 flex-shrink-0" />
+            <div role="alert" className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" icon={Save} className="w-full sm:w-auto sm:min-w-[180px]">
+          <div className="flex flex-wrap gap-2.5">
+            <Button type="submit" icon={Save} className="w-full sm:w-auto sm:min-w-[160px]">
               {form.id ? 'Update Beam' : 'Save'}
             </Button>
             {!form.id && (
@@ -219,13 +237,13 @@ export default function BeamEntryTab() {
       </Card>
 
       <Card title="Today's Beams" subtitle={`${todayList.length} beams completed today`}>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {todayByPerson.length > 0 && (
-            <div className="bg-primary-light border border-primary rounded p-3">
-              <div className="text-sm font-extrabold text-primary mb-2">Beams completed today:</div>
-              <div className="flex flex-wrap gap-2">
+            <div className="bg-primary-light border border-primary rounded p-2.5">
+              <div className="text-xs font-extrabold text-primary mb-1.5">Beams completed today:</div>
+              <div className="flex flex-wrap gap-1.5">
                 {todayByPerson.map(([name, count]) => (
-                  <div key={name} className="bg-surface border border-border px-3 py-1 rounded text-base font-bold">
+                  <div key={name} className="bg-surface border border-border px-2.5 py-1 rounded text-sm font-bold">
                     {name}: <span className="text-primary font-extrabold">{count}</span>
                   </div>
                 ))}
@@ -262,7 +280,7 @@ export default function BeamEntryTab() {
           </div>
           <Table
             columns={[
-              { key: 'date', label: 'Date', render: (r) => formatDateDisplay(r.date) },
+              { key: 'date', label: 'Date', render: (r) => <span className="whitespace-nowrap">{formatDateDisplay(r.date)}</span> },
               ...baseColumns,
               ...(isAdmin ? [{ key: 'billInfo', label: 'On Bill' }] : []),
               {
@@ -270,14 +288,14 @@ export default function BeamEntryTab() {
                 label: 'Actions',
                 align: 'center',
                 render: (r) => (
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                     {canSupervisorEditDate(r.date, currentUser, state.settings).allowed && (
-                      <Button variant="secondary" icon={Edit3} className="px-3 min-h-[38px]" onClick={() => edit(r)}>
+                      <Button size="sm" variant="secondary" icon={Edit3} onClick={() => edit(r)}>
                         Edit
                       </Button>
                     )}
                     {isAdmin && (
-                      <Button variant="outlineDanger" icon={Trash2} className="px-3 min-h-[38px]" onClick={() => setDeleteTarget(r)}>
+                      <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTarget(r)}>
                         Remove
                       </Button>
                     )}
@@ -292,11 +310,13 @@ export default function BeamEntryTab() {
             footerRow={
               history.length > 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-3 py-2.5 text-right">
+                  <td colSpan={4} className="px-2.5 py-2 text-right">
                     {history.length} beams • Total:
                   </td>
-                  <td className="px-3 py-2.5 text-right text-primary">{formatQty(historyMeter)} m</td>
-                  <td colSpan={isAdmin ? 3 : 2} />
+                  <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatQty(historyMeter)} m</td>
+                  <td />
+                  <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatRupees(historyAmount)}</td>
+                  <td colSpan={isAdmin ? 2 : 1} />
                 </tr>
               ) : null
             }

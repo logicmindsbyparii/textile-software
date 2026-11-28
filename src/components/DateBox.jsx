@@ -17,13 +17,13 @@ export default function DateBox({
   const inputId = `date-${label.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={inputId} className="text-base font-bold text-text-main flex items-center gap-1">
+    <div className={`flex flex-col gap-1 ${className}`}>
+      <label htmlFor={inputId} className="text-xs sm:text-sm font-bold text-text-main flex items-center gap-1">
         <span>{label}</span>
         {required && <span className="text-danger font-extrabold" aria-hidden="true">*</span>}
       </label>
       <div className="relative">
-        <Calendar className="w-5 h-5 text-primary pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Calendar className="w-4 h-4 text-primary pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" />
         <input
           id={inputId}
           type="date"
@@ -31,18 +31,18 @@ export default function DateBox({
           min={min}
           max={max}
           onChange={onChange}
-          className={`w-full min-h-[44px] pl-11 pr-4 py-2.5 rounded border-2 bg-surface text-base font-bold text-text-main cursor-pointer ${
+          className={`w-full min-h-[36px] pl-9 pr-3 py-1.5 rounded border bg-surface text-sm font-bold text-text-main cursor-pointer ${
             error ? 'border-danger' : 'border-border focus:border-primary'
           }`}
         />
       </div>
       {error ? (
-        <p className="text-sm font-bold text-danger flex items-center gap-1.5">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+        <p className="text-xs font-bold text-danger flex items-center gap-1">
+          <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
           <span>{error}</span>
         </p>
       ) : (
-        <p className="text-sm font-medium text-text-muted">
+        <p className="text-xs font-medium text-text-muted">
           {info ? `${info.dayName}, ${info.short}` : helper || 'Pick a date'}
           {helper && info ? ` — ${helper}` : ''}
         </p>

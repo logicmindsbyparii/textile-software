@@ -1,8 +1,6 @@
 import { diffDays, getTodayString, isDateInFilter } from '../utils/dateUtils';
 import { round2 } from '../utils/formatters';
-
-export const MACHINE_TYPES = ['Normal Power Loom', 'Water Jet Loom', 'Air Jet Loom', 'Rapier Jacquard'];
-export const isSareeMachine = (machine) => machine?.type === 'Rapier Jacquard';
+import { calculateChallanGst, calculateChallanItemsSummary } from '../utils/gst';
 
 const sum = (list, fn) => round2((list || []).reduce((s, item) => s + Number(fn(item) || 0), 0));
 
@@ -140,39 +138,6 @@ export const selectProductionSummary = (state) => {
     monthPieces: sum(saree.filter((e) => isDateInFilter(e.date, 'month')), (e) => e.pieces),
     yearPieces: sum(saree.filter((e) => isDateInFilter(e.date, 'year')), (e) => e.pieces),
   };
-};
-
-// Production per machine for a date filter (meters + saree pieces)
-export const selectMachineProduction = (state, periodFilter = 'all', fromDate, toDate) => {
-  const inPeriod = (d) => isDateInFilter(d, periodFilter, fromDate, toDate);
-  return (state.machines || []).map((m) => {
-    const meter = sum(
-      (state.karigarEntries || []).filter((e) => e.machineId === m.id && inPeriod(e.date)),
-      (e) => e.meter
-    );
-    const pieces = sum(
-      (state.sareeEntries || []).filter((e) => e.machineId === m.id && inPeriod(e.date)),
-      (e) => e.pieces
-    );
-    return { ...m, meter, pieces };
-  });
-};
-
-// Quick Today + This Month output for each machine
-export const selectMachineTodayMonth = (state) => {
-  const today = getTodayString();
-  const month = today.slice(0, 7);
-  return (state.machines || []).map((m) => {
-    const cloth = (state.karigarEntries || []).filter((e) => e.machineId === m.id);
-    const saree = (state.sareeEntries || []).filter((e) => e.machineId === m.id);
-    return {
-      ...m,
-      todayMeter: sum(cloth.filter((e) => e.date === today), (e) => e.meter),
-      monthMeter: sum(cloth.filter((e) => (e.date || '').startsWith(month)), (e) => e.meter),
-      todayPieces: sum(saree.filter((e) => e.date === today), (e) => e.pieces),
-      monthPieces: sum(saree.filter((e) => (e.date || '').startsWith(month)), (e) => e.pieces),
-    };
-  });
 };
 
 // Day-wise cloth meters for a month (YYYY-MM)
@@ -416,8 +381,7 @@ export const selectPartyDetails = (state, partyId) => {
   const receipts = (state.receipts || [])
     .filter((r) => r.partyId === partyId)
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const warpUsage =
-    (state.beamEntries || []).some((b) => b.partyId === partyId) || warpingBills.length > 0 || beamBills.length > 0;
+  const warpUsage = warpingBills.length > 0 || beamBills.length > 0;
 
   return {
     purchases,
@@ -469,8 +433,8 @@ export const selectBeamBillMap = (state, kind) => {
   return map;
 };
 
-// Beams that can go on a bill: this party's beams (or beams with no party), not on another bill of this kind
-export const selectBillableBeams = (state, kind, partyId, fromDate, toDate, editingBillId) => {
+// Beams that can go on a bill: not on another bill of this kind
+export const selectBillableBeams = (state, kind, fromDate, toDate, editingBillId) => {
   const list = kind === 'beam' ? state.beamBills || [] : state.warpingBills || [];
   const used = new Set();
   list.forEach((bill) => {
@@ -478,7 +442,6 @@ export const selectBillableBeams = (state, kind, partyId, fromDate, toDate, edit
   });
   return (state.beamEntries || [])
     .filter((b) => !used.has(b.id))
-    .filter((b) => !partyId || !b.partyId || b.partyId === partyId)
     .filter((b) => (!fromDate || b.date >= fromDate) && (!toDate || b.date <= toDate))
     .sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.beamNo).localeCompare(String(b.beamNo)));
 };
@@ -544,57 +507,28 @@ export const selectWarpingYearly = (state, personId, year) => {
   };
 };
 
-// ---------- TARGETS ----------
-const targetInPeriod = (target, dateStr) =>
-  target.period === 'daily' ? dateStr === target.date : (dateStr || '').startsWith(target.month);
-
-// kind: 'worker' (karigar meters) or 'operator' (meters from machines assigned to the operator)
-export const selectTargetProgress = (state, kind) => {
-  const list = kind === 'operator' ? state.operatorTargets || [] : state.workerTargets || [];
-  const people = kind === 'operator' ? state.operators || [] : state.karigars || [];
-  const nameById = new Map(people.map((p) => [p.id, p.name]));
-  const machinesByOperator = new Map();
-  (state.machines || []).forEach((m) => {
-    if (!m.operatorId) return;
-    if (!machinesByOperator.has(m.operatorId)) machinesByOperator.set(m.operatorId, new Set());
-    machinesByOperator.get(m.operatorId).add(m.id);
-  });
-
-  return list
-    .map((t) => {
-      const entries = (state.karigarEntries || []).filter((e) => {
-        if (!targetInPeriod(t, e.date)) return false;
-        if (kind === 'operator') return machinesByOperator.get(t.personId)?.has(e.machineId) || false;
-        return e.karigarId === t.personId;
-      });
-      const target = round2(t.targetMeter);
-      const achieved = sum(entries, (e) => e.meter);
-      const remaining = round2(Math.max(0, target - achieved));
-      const percent = target > 0 ? Math.round((achieved / target) * 100) : 0;
-      return {
-        ...t,
-        personName: nameById.get(t.personId) || 'Unknown',
-        periodLabelKey: t.period === 'daily' ? t.date : t.month,
-        target,
-        achieved,
-        remaining,
-        percent,
-        isDone: achieved >= target && target > 0,
-      };
-    })
-    .sort(
-      (a, b) =>
-        String(b.periodLabelKey).localeCompare(String(a.periodLabelKey)) || a.personName.localeCompare(b.personName)
-    );
-};
-
 // ---------- CHALLANS & ORDERS ----------
 export const challanTotals = (challan) => {
   const items = challan?.items || [];
+  const summary = calculateChallanItemsSummary(items);
+  const gst = calculateChallanGst({
+    basicAmount: summary.basicAmount,
+    gstType: challan?.gstType || 'none',
+    gstRate: challan?.gstRate || 0,
+  });
   return {
-    totalMeters: sum(items.filter((i) => i.kind === 'cloth'), (i) => i.qty),
-    totalPieces: sum(items.filter((i) => i.kind === 'saree'), (i) => i.qty),
-    amount: sum(items, (i) => Number(i.qty || 0) * Number(i.rate || 0)),
+    totalQty: summary.totalQty,
+    totalMeters: summary.totalMeters,
+    totalPieces: summary.totalPieces,
+    basicAmount: gst.basicAmount,
+    gstType: gst.gstType,
+    gstRate: gst.gstRate,
+    cgstAmount: gst.cgstAmount,
+    sgstAmount: gst.sgstAmount,
+    igstAmount: gst.igstAmount,
+    totalGst: gst.totalGst,
+    grandTotal: gst.grandTotal,
+    amount: gst.grandTotal,
   };
 };
 

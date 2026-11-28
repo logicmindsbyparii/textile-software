@@ -261,7 +261,7 @@ export const exportYarnBillPdf = ({ bill, party }) => {
   doc.save(`Yarn-Bill-${bill.billNo}.pdf`);
 };
 
-// Generic bill PDF: details table + optional item table (used by Warping Bill and Beam Bill)
+// Generic bill PDF: details table + optional item table (used by Challan PDF)
 export const exportBillPdf = ({ title, subtitle, details = [], itemHead, itemRows = [], filename }) => {
   const doc = new jsPDF('p', 'pt', 'a4');
   drawBrandHeader(doc, title, subtitle);
@@ -273,6 +273,14 @@ export const exportBillPdf = ({ title, subtitle, details = [], itemHead, itemRow
     styles: { fontSize: 11, cellPadding: 7, textColor: [27, 36, 48], lineColor: [226, 229, 234], lineWidth: 0.75 },
     headStyles: { fillColor: [238, 241, 244], textColor: [27, 36, 48], fontStyle: 'bold' },
     columnStyles: { 0: { fontStyle: 'bold', cellWidth: 160 } },
+    didParseCell: (data) => {
+      if (data.section === 'body' && data.row?.raw?.[0] === 'Final Grand Total') {
+        data.cell.styles.fillColor = [230, 242, 244];
+        data.cell.styles.textColor = [15, 92, 110];
+        data.cell.styles.fontStyle = 'bold';
+        data.cell.styles.fontSize = 12;
+      }
+    },
     margin: { left: 36, right: 36 },
   });
   if (itemHead && itemRows.length > 0) {

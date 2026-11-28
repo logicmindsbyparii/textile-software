@@ -39,7 +39,7 @@ export default function KarigarModal({ isOpen, initial, onClose, onSaved }) {
       title={form.id ? 'Edit Karigar Details' : 'Add New Karigar'}
       maxWidth="max-w-lg"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <Input
           label="Karigar Name"
           required
@@ -87,12 +87,12 @@ export default function KarigarModal({ isOpen, initial, onClose, onSaved }) {
           />
         )}
         {error && (
-          <div className="p-3 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="p-2.5 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex justify-end gap-2 pt-1">
           <Button variant="secondary" icon={X} onClick={onClose}>
             Cancel
           </Button>

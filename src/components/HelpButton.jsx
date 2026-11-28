@@ -23,10 +23,10 @@ export default function HelpButton({ title = 'How to use this page', lines = [] 
         title={title}
         maxWidth="max-w-lg"
       >
-        <div className="flex flex-col gap-4">
-          <div className="bg-bg border border-border rounded p-4 space-y-2.5">
+        <div className="flex flex-col gap-3">
+          <div className="bg-bg border border-border rounded p-3 space-y-2">
             {lines.map((line, i) => (
-              <p key={i} className="text-base font-medium text-text-main leading-relaxed">
+              <p key={i} className="text-sm font-medium text-text-main leading-relaxed">
                 {line}
               </p>
             ))}

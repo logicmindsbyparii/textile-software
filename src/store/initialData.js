@@ -10,7 +10,7 @@ export const createInitialDemoData = () => {
   };
 
   return {
-    version: 5,
+    version: 10,
     settings: {
       factoryName: 'TanaBana',
       supervisorBackdateDays: 2,
@@ -112,69 +112,59 @@ export const createInitialDemoData = () => {
     ],
     karigarEntries: [
       // Day -6 (4 entries)
-      { id: 'KE-1', date: d(-6), karigarId: 'KGR-1', machineId: 'MC-1', quality: 'Plain Grey 44"', meter: 112, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18) },
-      { id: 'KE-2', date: d(-6), karigarId: 'KGR-2', machineId: 'MC-2', quality: 'Cotton Cambric 60x60', meter: 96, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18, 10) },
-      { id: 'KE-3', date: d(-6), karigarId: 'KGR-3', machineId: 'MC-3', quality: 'Roto Shirting', meter: 108, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18, 20) },
-      { id: 'KE-4', date: d(-6), karigarId: 'KGR-4', machineId: 'MC-4', quality: 'PC Dobby', meter: 88, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18, 30) },
+      { id: 'KE-1', date: d(-6), karigarId: 'KGR-1', operatorId: 'OPR-1', quality: 'Plain Grey 44"', meter: 112, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18) },
+      { id: 'KE-2', date: d(-6), karigarId: 'KGR-2', operatorId: 'OPR-1', quality: 'Cotton Cambric 60x60', meter: 96, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18, 10) },
+      { id: 'KE-3', date: d(-6), karigarId: 'KGR-3', operatorId: 'OPR-1', quality: 'Roto Shirting', meter: 108, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18, 20) },
+      { id: 'KE-4', date: d(-6), karigarId: 'KGR-4', operatorId: 'OPR-2', quality: 'PC Dobby', meter: 88, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-6, 18, 30) },
 
       // Day -5 (4 entries)
-      { id: 'KE-5', date: d(-5), karigarId: 'KGR-1', machineId: 'MC-1', quality: 'Plain Grey 44"', meter: 118, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18) },
-      { id: 'KE-6', date: d(-5), karigarId: 'KGR-2', machineId: 'MC-2', quality: 'Cotton Cambric 60x60', meter: 102, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18, 15) },
-      { id: 'KE-7', date: d(-5), karigarId: 'KGR-5', machineId: 'MC-5', quality: 'Roto Shirting', meter: 115, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18, 25) },
-      { id: 'KE-8', date: d(-5), karigarId: 'KGR-6', machineId: 'MC-6', quality: 'Plain Grey 44"', meter: 98, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18, 40) },
+      { id: 'KE-5', date: d(-5), karigarId: 'KGR-1', operatorId: 'OPR-1', quality: 'Plain Grey 44"', meter: 118, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18) },
+      { id: 'KE-6', date: d(-5), karigarId: 'KGR-2', operatorId: 'OPR-1', quality: 'Cotton Cambric 60x60', meter: 102, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18, 15) },
+      { id: 'KE-7', date: d(-5), karigarId: 'KGR-5', operatorId: 'OPR-2', quality: 'Roto Shirting', meter: 115, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18, 25) },
+      { id: 'KE-8', date: d(-5), karigarId: 'KGR-6', operatorId: 'OPR-2', quality: 'Plain Grey 44"', meter: 98, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 18, 40) },
 
       // Day -4 (4 entries)
-      { id: 'KE-9', date: d(-4), karigarId: 'KGR-3', machineId: 'MC-3', quality: 'Roto Shirting', meter: 120, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18) },
-      { id: 'KE-10', date: d(-4), karigarId: 'KGR-4', machineId: 'MC-4', quality: 'PC Dobby', meter: 94, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18, 10) },
-      { id: 'KE-11', date: d(-4), karigarId: 'KGR-5', machineId: 'MC-5', quality: 'Cotton Cambric 60x60', meter: 105, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18, 25) },
-      { id: 'KE-12', date: d(-4), karigarId: 'KGR-6', machineId: 'MC-6', quality: 'Plain Grey 44"', meter: 110, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18, 40) },
+      { id: 'KE-9', date: d(-4), karigarId: 'KGR-3', operatorId: 'OPR-1', quality: 'Roto Shirting', meter: 120, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18) },
+      { id: 'KE-10', date: d(-4), karigarId: 'KGR-4', operatorId: 'OPR-2', quality: 'PC Dobby', meter: 94, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18, 10) },
+      { id: 'KE-11', date: d(-4), karigarId: 'KGR-5', operatorId: 'OPR-2', quality: 'Cotton Cambric 60x60', meter: 105, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18, 25) },
+      { id: 'KE-12', date: d(-4), karigarId: 'KGR-6', operatorId: 'OPR-2', quality: 'Plain Grey 44"', meter: 110, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 18, 40) },
 
       // Day -3 (4 entries)
-      { id: 'KE-13', date: d(-3), karigarId: 'KGR-1', machineId: 'MC-1', quality: 'Plain Grey 44"', meter: 124, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18) },
-      { id: 'KE-14', date: d(-3), karigarId: 'KGR-2', machineId: 'MC-2', quality: 'Cotton Cambric 60x60', meter: 100, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18, 12) },
-      { id: 'KE-15', date: d(-3), karigarId: 'KGR-3', machineId: 'MC-3', quality: 'Roto Shirting', meter: 114, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18, 24) },
-      { id: 'KE-16', date: d(-3), karigarId: 'KGR-4', machineId: 'MC-4', quality: 'PC Dobby', meter: 92, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18, 36) },
+      { id: 'KE-13', date: d(-3), karigarId: 'KGR-1', operatorId: 'OPR-1', quality: 'Plain Grey 44"', meter: 124, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18) },
+      { id: 'KE-14', date: d(-3), karigarId: 'KGR-2', operatorId: 'OPR-1', quality: 'Cotton Cambric 60x60', meter: 100, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18, 12) },
+      { id: 'KE-15', date: d(-3), karigarId: 'KGR-3', operatorId: 'OPR-1', quality: 'Roto Shirting', meter: 114, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18, 24) },
+      { id: 'KE-16', date: d(-3), karigarId: 'KGR-4', operatorId: 'OPR-2', quality: 'PC Dobby', meter: 92, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 18, 36) },
 
       // Day -2 (4 entries)
-      { id: 'KE-17', date: d(-2), karigarId: 'KGR-1', machineId: 'MC-1', quality: 'Plain Grey 44"', meter: 115, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18) },
-      { id: 'KE-18', date: d(-2), karigarId: 'KGR-2', machineId: 'MC-2', quality: 'Cotton Cambric 60x60', meter: 98, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18, 15) },
-      { id: 'KE-19', date: d(-2), karigarId: 'KGR-5', machineId: 'MC-5', quality: 'Roto Shirting', meter: 118, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18, 30) },
-      { id: 'KE-20', date: d(-2), karigarId: 'KGR-6', machineId: 'MC-6', quality: 'Plain Grey 44"', meter: 106, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18, 45) },
+      { id: 'KE-17', date: d(-2), karigarId: 'KGR-1', operatorId: 'OPR-1', quality: 'Plain Grey 44"', meter: 115, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18) },
+      { id: 'KE-18', date: d(-2), karigarId: 'KGR-2', operatorId: 'OPR-1', quality: 'Cotton Cambric 60x60', meter: 98, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18, 15) },
+      { id: 'KE-19', date: d(-2), karigarId: 'KGR-5', operatorId: 'OPR-2', quality: 'Roto Shirting', meter: 118, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18, 30) },
+      { id: 'KE-20', date: d(-2), karigarId: 'KGR-6', operatorId: 'OPR-2', quality: 'Plain Grey 44"', meter: 106, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 18, 45) },
 
       // Day -1 (5 entries)
-      { id: 'KE-21', date: d(-1), karigarId: 'KGR-1', machineId: 'MC-1', quality: 'Plain Grey 44"', meter: 122, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18) },
-      { id: 'KE-22', date: d(-1), karigarId: 'KGR-2', machineId: 'MC-2', quality: 'Cotton Cambric 60x60', meter: 104, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 10) },
-      { id: 'KE-23', date: d(-1), karigarId: 'KGR-3', machineId: 'MC-3', quality: 'Roto Shirting', meter: 110, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 20) },
-      { id: 'KE-24', date: d(-1), karigarId: 'KGR-4', machineId: 'MC-4', quality: 'PC Dobby', meter: 95, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 30) },
-      { id: 'KE-25', date: d(-1), karigarId: 'KGR-5', machineId: 'MC-5', quality: 'PC Dobby', meter: 108, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 40) },
+      { id: 'KE-21', date: d(-1), karigarId: 'KGR-1', operatorId: 'OPR-1', quality: 'Plain Grey 44"', meter: 122, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18) },
+      { id: 'KE-22', date: d(-1), karigarId: 'KGR-2', operatorId: 'OPR-1', quality: 'Cotton Cambric 60x60', meter: 104, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 10) },
+      { id: 'KE-23', date: d(-1), karigarId: 'KGR-3', operatorId: 'OPR-1', quality: 'Roto Shirting', meter: 110, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 20) },
+      { id: 'KE-24', date: d(-1), karigarId: 'KGR-4', operatorId: 'OPR-2', quality: 'PC Dobby', meter: 95, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 30) },
+      { id: 'KE-25', date: d(-1), karigarId: 'KGR-5', operatorId: 'OPR-2', quality: 'PC Dobby', meter: 108, remarks: '', rateSnapshot: 9.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 18, 40) },
 
       // Today (5 entries)
-      { id: 'KE-26', date: d(0), karigarId: 'KGR-1', machineId: 'MC-1', quality: 'Plain Grey 44"', meter: 116, remarks: 'Day shift', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 11, 15) },
-      { id: 'KE-27', date: d(0), karigarId: 'KGR-2', machineId: 'MC-2', quality: 'Cotton Cambric 60x60', meter: 95, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 11, 30) },
-      { id: 'KE-28', date: d(0), karigarId: 'KGR-3', machineId: 'MC-3', quality: 'Roto Shirting', meter: 112, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12, 5) },
-      { id: 'KE-29', date: d(0), karigarId: 'KGR-4', machineId: 'MC-4', quality: 'PC Dobby', meter: 90, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12, 20) },
-      { id: 'KE-30', date: d(0), karigarId: 'KGR-6', machineId: 'MC-6', quality: 'Plain Grey 44"', meter: 104, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12, 45) },
+      { id: 'KE-26', date: d(0), karigarId: 'KGR-1', operatorId: 'OPR-1', quality: 'Plain Grey 44"', meter: 116, remarks: 'Day shift', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 11, 15) },
+      { id: 'KE-27', date: d(0), karigarId: 'KGR-2', operatorId: 'OPR-1', quality: 'Cotton Cambric 60x60', meter: 95, remarks: '', rateSnapshot: 9.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 11, 30) },
+      { id: 'KE-28', date: d(0), karigarId: 'KGR-3', operatorId: 'OPR-1', quality: 'Roto Shirting', meter: 112, remarks: '', rateSnapshot: 8.5, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12, 5) },
+      { id: 'KE-29', date: d(0), karigarId: 'KGR-4', operatorId: 'OPR-2', quality: 'PC Dobby', meter: 90, remarks: '', rateSnapshot: 10.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12, 20) },
+      { id: 'KE-30', date: d(0), karigarId: 'KGR-6', operatorId: 'OPR-2', quality: 'Plain Grey 44"', meter: 104, remarks: '', rateSnapshot: 8.0, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12, 45) },
     ],
     sareeQualities: ['Silk Jacquard', 'Cotton Butta'],
     operators: [
       { id: 'OPR-1', name: 'Hareshbhai Desai', mobile: '9825070707', status: 'Working', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
       { id: 'OPR-2', name: 'Jayesh Vaghela', mobile: '9825080808', status: 'Working', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
     ],
-    machines: [
-      { id: 'MC-1', machineNo: 'M-01', type: 'Normal Power Loom', workerId: 'KGR-1', operatorId: 'OPR-1', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-2', machineNo: 'M-02', type: 'Normal Power Loom', workerId: 'KGR-2', operatorId: 'OPR-1', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-3', machineNo: 'M-03', type: 'Water Jet Loom', workerId: 'KGR-3', operatorId: 'OPR-1', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-4', machineNo: 'M-04', type: 'Air Jet Loom', workerId: 'KGR-4', operatorId: 'OPR-2', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-5', machineNo: 'M-05', type: 'Water Jet Loom', workerId: 'KGR-5', operatorId: 'OPR-2', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-6', machineNo: 'M-06', type: 'Normal Power Loom', workerId: 'KGR-6', operatorId: 'OPR-2', status: 'Stopped', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-8', machineNo: 'M-07', type: 'Air Jet Loom', workerId: 'KGR-2', operatorId: 'OPR-1', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-      { id: 'MC-7', machineNo: 'R-01', type: 'Rapier Jacquard', workerId: 'KGR-3', operatorId: 'OPR-2', status: 'Running', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
-    ],
     sareeEntries: [
-      { id: 'SE-1', date: d(-3), karigarId: 'KGR-3', designNo: 'D-501', quality: 'Silk Jacquard', pieces: 6, machineId: 'MC-7', remarks: '', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 19) },
-      { id: 'SE-2', date: d(-2), karigarId: 'KGR-3', designNo: 'D-501', quality: 'Silk Jacquard', pieces: 7, machineId: 'MC-7', remarks: '', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 19) },
-      { id: 'SE-3', date: d(-1), karigarId: 'KGR-3', designNo: 'D-502', quality: 'Cotton Butta', pieces: 8, machineId: 'MC-7', remarks: '', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 19) },
-      { id: 'SE-4', date: d(0), karigarId: 'KGR-3', designNo: 'D-502', quality: 'Cotton Butta', pieces: 5, machineId: 'MC-7', remarks: 'Day shift', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 13) },
+      { id: 'SE-1', date: d(-3), karigarId: 'KGR-3', designNo: 'D-501', quality: 'Silk Jacquard', pieces: 6, operatorId: 'OPR-2', remarks: '', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 19) },
+      { id: 'SE-2', date: d(-2), karigarId: 'KGR-3', designNo: 'D-501', quality: 'Silk Jacquard', pieces: 7, operatorId: 'OPR-2', remarks: '', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 19) },
+      { id: 'SE-3', date: d(-1), karigarId: 'KGR-3', designNo: 'D-502', quality: 'Cotton Butta', pieces: 8, operatorId: 'OPR-2', remarks: '', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 19) },
+      { id: 'SE-4', date: d(0), karigarId: 'KGR-3', designNo: 'D-502', quality: 'Cotton Butta', pieces: 5, operatorId: 'OPR-2', remarks: 'Day shift', pieceRateSnapshot: 12, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 13) },
     ],
     warpingPeople: [
       { id: 'WP-1', name: 'Bharatbhai Joshi', mobile: '9825090901', type: 'master', ratePerBeam: 450, status: 'Working', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
@@ -183,16 +173,16 @@ export const createInitialDemoData = () => {
       { id: 'WP-4', name: 'Ajay Vasava', mobile: '9825090904', type: 'worker', ratePerBeam: 280, status: 'Working', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
     ],
     beamEntries: [
-      { id: 'BE-1', date: d(-5), personId: 'WP-1', beamNo: 'B-101', material: '40s Cotton', meter: 1200, partyId: 'PRT-4', remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17) },
-      { id: 'BE-2', date: d(-5), personId: 'WP-2', beamNo: 'B-102', material: '40s Cotton', meter: 1150, partyId: 'PRT-4', remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17, 30) },
-      { id: 'BE-3', date: d(-3), personId: 'WP-1', beamNo: 'B-103', material: '30s Viscose', meter: 1000, partyId: 'PRT-5', remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 17) },
-      { id: 'BE-4', date: d(-2), personId: 'WP-2', beamNo: 'B-104', material: '50s Polyester', meter: 1300, partyId: 'PRT-4', remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 17) },
-      { id: 'BE-5', date: d(-1), personId: 'WP-1', beamNo: 'B-105', material: '40s Cotton', meter: 1250, partyId: 'PRT-5', remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17) },
-      { id: 'BE-6', date: d(0), personId: 'WP-2', beamNo: 'B-106', material: '40s Cotton', meter: 1100, partyId: '', remarks: 'Own use', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12) },
-      { id: 'BE-7', date: d(0), personId: 'WP-1', beamNo: 'B-107', material: '60s Combed Cotton', meter: 1180, partyId: 'PRT-4', remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 13) },
-      { id: 'BE-8', date: d(-4), personId: 'WP-3', beamNo: 'B-108', material: '30s Viscose', meter: 980, partyId: 'PRT-5', remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 17) },
-      { id: 'BE-9', date: d(-1), personId: 'WP-4', beamNo: 'B-109', material: '50s Polyester', meter: 1220, partyId: 'PRT-5', remarks: '', rateSnapshot: 280, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17, 30) },
-      { id: 'BE-10', date: d(0), personId: 'WP-3', beamNo: 'B-110', material: '40s Cotton', meter: 1150, partyId: 'PRT-4', remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 14) },
+      { id: 'BE-1', date: d(-5), personId: 'WP-1', beamNo: 'B-101', material: '40s Cotton', meter: 1200, rate: 0.8, amount: 960, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17) },
+      { id: 'BE-2', date: d(-5), personId: 'WP-2', beamNo: 'B-102', material: '40s Cotton', meter: 1150, rate: 0.8, amount: 920, remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17, 30) },
+      { id: 'BE-3', date: d(-3), personId: 'WP-1', beamNo: 'B-103', material: '30s Viscose', meter: 1000, rate: 0.8, amount: 800, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 17) },
+      { id: 'BE-4', date: d(-2), personId: 'WP-2', beamNo: 'B-104', material: '50s Polyester', meter: 1300, rate: 0.8, amount: 1040, remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 17) },
+      { id: 'BE-5', date: d(-1), personId: 'WP-1', beamNo: 'B-105', material: '40s Cotton', meter: 1250, rate: 0.8, amount: 1000, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17) },
+      { id: 'BE-6', date: d(0), personId: 'WP-2', beamNo: 'B-106', material: '40s Cotton', meter: 1100, rate: 0.8, amount: 880, remarks: 'Own use', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12) },
+      { id: 'BE-7', date: d(0), personId: 'WP-1', beamNo: 'B-107', material: '60s Combed Cotton', meter: 1180, rate: 0.8, amount: 944, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 13) },
+      { id: 'BE-8', date: d(-4), personId: 'WP-3', beamNo: 'B-108', material: '30s Viscose', meter: 980, rate: 0.8, amount: 784, remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 17) },
+      { id: 'BE-9', date: d(-1), personId: 'WP-4', beamNo: 'B-109', material: '50s Polyester', meter: 1220, rate: 0.8, amount: 976, remarks: '', rateSnapshot: 280, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17, 30) },
+      { id: 'BE-10', date: d(0), personId: 'WP-3', beamNo: 'B-110', material: '40s Cotton', meter: 1150, rate: 0.8, amount: 920, remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 14) },
     ],
     warpingBills: [
       { id: 'WBL-1', billNo: 'WB-0001', date: d(-1), partyId: 'PRT-4', beamIds: ['BE-1', 'BE-2'], material: '40s Cotton', rate: 0.8, preparedBy: 'Rameshbhai Patel', remarks: '', createdBy: 'Rameshbhai Patel', createdAt: ts(-1, 19) },
@@ -203,16 +193,6 @@ export const createInitialDemoData = () => {
     ],
     warpingTransactions: [
       { id: 'WT-1', personId: 'WP-1', date: d(-2), type: 'advance', amount: 500, note: 'Kharchi', createdBy: 'Rameshbhai Patel', createdAt: ts(-2, 18) },
-    ],
-    workerTargets: [
-      { id: 'TG-1', personId: 'KGR-1', period: 'daily', date: d(0), month: '', targetMeter: 110, createdBy: 'Rameshbhai Patel', createdAt: ts(0, 9) },
-      { id: 'TG-2', personId: 'KGR-2', period: 'daily', date: d(0), month: '', targetMeter: 110, createdBy: 'Rameshbhai Patel', createdAt: ts(0, 9) },
-      { id: 'TG-6', personId: 'KGR-4', period: 'monthly', date: '', month: d(0).slice(0, 7), targetMeter: 2500, createdBy: 'Rameshbhai Patel', createdAt: ts(-6, 9) },
-      { id: 'TG-3', personId: 'KGR-1', period: 'monthly', date: '', month: d(0).slice(0, 7), targetMeter: 3000, createdBy: 'Rameshbhai Patel', createdAt: ts(-6, 9) },
-    ],
-    operatorTargets: [
-      { id: 'TG-4', personId: 'OPR-1', period: 'monthly', date: '', month: d(0).slice(0, 7), targetMeter: 6000, createdBy: 'Rameshbhai Patel', createdAt: ts(-6, 9) },
-      { id: 'TG-5', personId: 'OPR-2', period: 'daily', date: d(0), month: '', targetMeter: 300, createdBy: 'Rameshbhai Patel', createdAt: ts(0, 9) },
     ],
     brokers: [
       { id: 'BRK-1', name: 'Kantibhai Shah', mobile: '9825101010', city: 'Surat', commissionPct: 1, status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-60) },
@@ -332,7 +312,7 @@ export const createInitialDemoData = () => {
 };
 
 export const createFreshEmptyData = (existingState) => ({
-  version: 5,
+  version: 10,
   settings: existingState?.settings || {
     factoryName: 'TanaBana',
     supervisorBackdateDays: 2,
@@ -357,15 +337,12 @@ export const createFreshEmptyData = (existingState) => ({
   orders: [],
   sareeEntries: [],
   sareeQualities: existingState?.sareeQualities?.length ? existingState.sareeQualities : [],
-  machines: [],
   operators: [],
   warpingPeople: [],
   beamEntries: [],
   warpingBills: [],
   beamBills: [],
   warpingTransactions: [],
-  workerTargets: [],
-  operatorTargets: [],
   brokers: [],
   challans: [],
   receipts: [],

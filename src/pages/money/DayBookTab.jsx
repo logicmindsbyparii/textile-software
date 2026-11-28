@@ -42,8 +42,8 @@ export default function DayBookTab() {
   const subtitle = PERIODS.find((p) => p.id === period)?.label || '';
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-wrap items-end gap-3 bg-surface p-3 rounded-card border border-border shadow-soft">
+    <div className="space-y-4">
+      <div className="no-print flex flex-wrap items-end gap-2.5 bg-surface p-2.5 rounded-card border border-border shadow-soft">
         <PeriodFilter
           value={modeFilter}
           onChange={setModeFilter}
@@ -54,11 +54,11 @@ export default function DayBookTab() {
           ]}
         />
       </div>
-      <div className="no-print flex flex-wrap items-end gap-3 bg-surface p-3 rounded-card border border-border shadow-soft">
+      <div className="no-print flex flex-wrap items-end gap-2.5 bg-surface p-2.5 rounded-card border border-border shadow-soft">
         <PeriodFilter value={period} onChange={setPeriod} options={PERIODS} fromDate={fromDate} toDate={toDate} onFromChange={setFromDate} onToChange={setToDate} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <StatTile label="Money In" value={formatRupees(book.totalIn)} tone="success" />
         <StatTile label="Money Out" value={formatRupees(book.totalOut)} tone="danger" />
         <StatTile label="Net for period" value={formatRupees(book.closing)} tone={book.closing >= 0 ? 'primary' : 'danger'} />

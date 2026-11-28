@@ -187,40 +187,40 @@ export default function Yarn() {
 
   const historyColumns = useMemo(() => {
     const cols = [
-      { key: 'billNo', label: 'Bill No', render: (r) => <span className="font-extrabold">{r.billNo}</span> },
-      { key: 'date', label: 'Date', render: (r) => formatDateDisplay(r.date) },
-      { key: 'partyName', label: 'Party' },
-      { key: 'gst', label: 'GST No', render: (r) => r.gst || '-' },
-      { key: 'quality', label: 'Quality' },
+      { key: 'billNo', label: 'Bill No', render: (r) => <span className="font-extrabold whitespace-nowrap">{r.billNo}</span> },
+      { key: 'date', label: 'Date', render: (r) => <span className="whitespace-nowrap">{formatDateDisplay(r.date)}</span> },
+      { key: 'partyName', label: 'Party', render: (r) => <span className="inline-block min-w-[130px]">{r.partyName}</span> },
+      { key: 'gst', label: 'GST No', render: (r) => <span className="whitespace-nowrap">{r.gst || '-'}</span> },
+      { key: 'quality', label: 'Quality', render: (r) => <span className="whitespace-nowrap">{r.quality}</span> },
       {
         key: 'kg',
         label: 'KG',
         align: 'right',
-        render: (r) => <span className="font-bold">{formatQty(r.kg)} KG</span>,
+        render: (r) => <span className="font-bold whitespace-nowrap">{formatQty(r.kg)} KG</span>,
       },
     ];
 
     if (isAdmin) {
       cols.push(
-        { key: 'rate', label: 'Rate', align: 'right', render: (r) => formatRupees(r.rate) },
+        { key: 'rate', label: 'Rate', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.rate)}</span> },
         {
           key: 'total',
           label: 'Total',
           align: 'right',
-          render: (r) => <span className="font-bold">{formatRupees(r.total)}</span>,
+          render: (r) => <span className="font-bold whitespace-nowrap">{formatRupees(r.total)}</span>,
         },
-        { key: 'paid', label: 'Paid', align: 'right', render: (r) => formatRupees(r.paid) },
+        { key: 'paid', label: 'Paid', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.paid)}</span> },
         {
           key: 'balance',
           label: 'Balance',
           align: 'right',
           render: (r) => (
-            <div className="flex flex-col items-end gap-1">
+            <div className="flex flex-col items-end gap-0.5 whitespace-nowrap">
               <span className={r.balance > 0 ? 'font-bold text-danger' : 'font-bold text-success'}>
                 {formatRupees(r.balance)}
               </span>
               {isYarnBillOverdue(r, today) && (
-                <span className="inline-block px-2 py-0.5 rounded text-sm font-extrabold border border-danger text-danger bg-bg">
+                <span className="inline-block px-1.5 py-0 rounded text-xs font-extrabold border border-danger text-danger bg-bg">
                   Overdue
                 </span>
               )}
@@ -239,22 +239,22 @@ export default function Yarn() {
       render: (r) => {
         const dateAllowed = canSupervisorEditDate(r.date, currentUser, state.settings).allowed;
         return (
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-1 whitespace-nowrap">
             {isAdmin && (
               <>
                 <Button
+                  size="sm"
                   variant="secondary"
                   icon={Printer}
                   onClick={() => setPrintBill(r)}
-                  className="px-3 min-h-[38px]"
                 >
                   Print Bill
                 </Button>
                 <Button
+                  size="sm"
                   variant="soft"
                   icon={FileDown}
                   onClick={() => exportYarnBillPdf({ bill: r, party: partyMap.get(r.partyId) })}
-                  className="px-3 min-h-[38px]"
                 >
                   PDF
                 </Button>
@@ -262,20 +262,20 @@ export default function Yarn() {
             )}
             {dateAllowed && (
               <Button
+                size="sm"
                 variant="secondary"
                 icon={Edit3}
                 onClick={() => handleEditEntry(r)}
-                className="px-3 min-h-[38px]"
               >
                 Edit
               </Button>
             )}
             {isAdmin && (
               <Button
+                size="sm"
                 variant="outlineDanger"
                 icon={Trash2}
                 onClick={() => setDeleteTarget(r)}
-                className="px-3 min-h-[38px]"
               >
                 Remove
               </Button>
@@ -331,11 +331,11 @@ export default function Yarn() {
         </div>
       )}
 
-      <div className={`space-y-6 ${printBill ? 'no-print' : ''}`}>
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className={`space-y-4 ${printBill ? 'no-print' : ''}`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">Yarn</h1>
-            <p className="text-base font-medium text-text-muted mt-1">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Yarn</h1>
+            <p className="text-sm font-medium text-text-muted mt-0.5">
               Save yarn purchase bills and check available yarn stock per quality
             </p>
           </div>
@@ -376,7 +376,7 @@ export default function Yarn() {
         />
 
         {activeTab === 'bill' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Card
               title={form.id ? `Edit Yarn Bill ${form.billNo}` : 'New Yarn Bill'}
               subtitle={
@@ -385,6 +385,7 @@ export default function Yarn() {
               rightAction={
                 form.id ? (
                   <Button
+                    size="sm"
                     variant="secondary"
                     icon={X}
                     onClick={() => {
@@ -397,8 +398,8 @@ export default function Yarn() {
                 ) : null
               }
             >
-              <form id="yarn-form" onSubmit={handleSaveYarn} className="space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+              <form id="yarn-form" onSubmit={handleSaveYarn} className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                   <div className="md:col-span-2">
                     <Select
                       label="Party (Yarn Seller)"
@@ -410,7 +411,7 @@ export default function Yarn() {
                       helper="Who did you buy the yarn from?"
                     />
                   </div>
-                  <div className="pb-0 md:pb-6">
+                  <div className="pb-0 md:pb-5">
                     <Button
                       type="button"
                       variant="soft"
@@ -421,12 +422,12 @@ export default function Yarn() {
                         setPartyModalOpen(true);
                       }}
                     >
-                      + Add new party
+                      Add new party
                     </Button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <DateBox
                     label="Bill Date"
                     required
@@ -442,7 +443,7 @@ export default function Yarn() {
                     placeholder="Optional"
                     helper="Number printed on the party's bill (optional)"
                   />
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1">
                     <Select
                       label="Yarn Quality"
                       required
@@ -455,7 +456,7 @@ export default function Yarn() {
                     <button
                       type="button"
                       onClick={() => setShowNewQuality((v) => !v)}
-                      className="text-left text-sm font-bold text-primary hover:underline cursor-pointer"
+                      className="text-left text-xs font-bold text-primary hover:underline cursor-pointer"
                     >
                       + Add new quality
                     </button>
@@ -463,24 +464,24 @@ export default function Yarn() {
                 </div>
 
                 {showNewQuality && (
-                  <div className="p-4 rounded border-2 border-primary bg-primary-light flex flex-wrap items-end gap-3">
+                  <div className="p-3 rounded border border-primary bg-primary-light flex flex-wrap items-end gap-2.5">
                     <Input
                       label="New Yarn Quality Name"
-                      className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]"
+                      className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
                       value={newQualityName}
                       onChange={(e) => setNewQualityName(e.target.value)}
                       placeholder="Example: 80s Cotton"
                     />
-                    <Button type="button" icon={Plus} onClick={handleAddInlineQuality}>
+                    <Button size="sm" type="button" icon={Plus} onClick={handleAddInlineQuality}>
                       Add Quality
                     </Button>
-                    <Button type="button" variant="secondary" icon={X} onClick={() => setShowNewQuality(false)}>
+                    <Button size="sm" type="button" variant="secondary" icon={X} onClick={() => setShowNewQuality(false)}>
                       Cancel
                     </Button>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <Input
                     label="Quantity (KG)"
                     required
@@ -509,14 +510,14 @@ export default function Yarn() {
                         label="Total Amount"
                         readOnly
                         value={formatRupees(autoTotal)}
-                        inputClassName="text-xl text-primary"
+                        inputClassName="text-base text-primary"
                         helper="Automatic = KG × Rate"
                       />
                     </>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {isAdmin && (
                     <>
                       <Input
@@ -533,7 +534,7 @@ export default function Yarn() {
                         label="Balance"
                         readOnly
                         value={formatRupees(autoBalance)}
-                        inputClassName={autoBalance > 0 ? 'text-xl text-danger' : 'text-xl text-success'}
+                        inputClassName={autoBalance > 0 ? 'text-base text-danger' : 'text-base text-success'}
                         helper="Automatic = Total − Paid"
                       />
                     </>
@@ -558,15 +559,15 @@ export default function Yarn() {
                 {formError && (
                   <div
                     role="alert"
-                    className="p-4 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2.5"
+                    className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2"
                   >
-                    <AlertCircle className="w-6 h-6 flex-shrink-0" />
+                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
                     <span>{formError}</span>
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Button type="submit" icon={Save} className="w-full sm:w-auto sm:min-w-[220px]">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <Button type="submit" icon={Save} className="w-full sm:w-auto sm:min-w-[170px]">
                     {form.id ? 'Update Bill' : 'Save Bill'}
                   </Button>
                   {form.id && (
@@ -587,9 +588,9 @@ export default function Yarn() {
             </Card>
 
             <Card title="Yarn Bills" subtitle="All yarn purchase bills with automatic balances">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-end gap-3 bg-bg p-4 rounded border border-border">
-                  <div className="flex flex-wrap gap-2">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-end gap-2.5 bg-bg p-3 rounded border border-border">
+                  <div className="flex flex-wrap gap-1.5">
                     {[
                       { id: 'all', label: 'All' },
                       { id: 'today', label: 'Today' },
@@ -600,7 +601,7 @@ export default function Yarn() {
                         key={p.id}
                         type="button"
                         onClick={() => setPeriodFilter(p.id)}
-                        className={`min-h-[40px] px-4 rounded border-2 text-base font-bold cursor-pointer transition-colors ${
+                        className={`min-h-[32px] px-3 rounded border text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
                           periodFilter === p.id
                             ? 'bg-primary text-surface border-primary'
                             : 'bg-surface text-text-main border-border hover:border-primary'
@@ -612,7 +613,7 @@ export default function Yarn() {
                   </div>
                   <Select
                     label="Filter by Party"
-                    className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]"
+                    className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
                     value={filterPartyId}
                     onChange={(e) => setFilterPartyId(e.target.value)}
                     placeholder="All Parties"
@@ -620,7 +621,7 @@ export default function Yarn() {
                   />
                   <Select
                     label="Filter by Quality"
-                    className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
+                    className="flex-1 basis-full sm:basis-auto sm:min-w-[180px]"
                     value={filterQuality}
                     onChange={(e) => setFilterQuality(e.target.value)}
                     placeholder="All Qualities"
@@ -641,40 +642,40 @@ export default function Yarn() {
         )}
 
         {activeTab === 'stock' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Card title="Yarn Stock by Quality" subtitle="Available = total yarn bought for each quality">
               {computed.yarnStock.rows.length === 0 ? (
-                <div className="text-center py-8">
-                  <p className="text-lg font-bold text-text-main mb-3">No yarn stock data yet.</p>
+                <div className="text-center py-6">
+                  <p className="text-base font-bold text-text-main mb-2">No yarn stock data yet.</p>
                   <Button icon={FileText} onClick={() => setActiveTab('bill')}>
                     Add first bill
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {computed.yarnStock.rows.map((item) => (
                     <div
                       key={item.quality}
-                      className={`bg-bg rounded-card p-5 border-2 flex flex-col gap-2 ${
+                      className={`bg-bg rounded-card p-3.5 border-2 flex flex-col gap-1.5 ${
                         item.isLow ? 'border-accent' : 'border-border'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 font-extrabold text-lg text-text-main">
-                          <Package className="w-5 h-5 text-primary flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 font-extrabold text-sm sm:text-base text-text-main">
+                          <Package className="w-4 h-4 text-primary flex-shrink-0" />
                           <span>{item.quality}</span>
                         </div>
                         {item.isLow && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-accent text-surface text-sm font-extrabold">
-                            <AlertTriangle className="w-4 h-4" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent text-surface text-xs font-extrabold">
+                            <AlertTriangle className="w-3.5 h-3.5" />
                             <span>Low stock</span>
                           </span>
                         )}
                       </div>
-                      <div className={`text-3xl font-extrabold mt-1 ${item.isLow ? 'text-accent' : 'text-primary'}`}>
+                      <div className={`text-xl sm:text-2xl font-extrabold mt-0.5 ${item.isLow ? 'text-accent' : 'text-primary'}`}>
                         {formatQty(item.availableKg)} KG
                       </div>
-                      <div className="text-sm font-semibold text-text-muted">Available Stock</div>
+                      <div className="text-xs font-semibold text-text-muted">Available Stock</div>
                     </div>
                   ))}
                 </div>

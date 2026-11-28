@@ -28,14 +28,14 @@ export default function CollectionTab({ onReceive }) {
   const columns = [
     { key: 'partyName', label: 'Party', render: (r) => <span className="font-bold">{r.partyName}</span> },
     ...(isMaal ? [{ key: 'sources', label: 'Source' }] : []),
-    { key: 'totalBilled', label: 'Total Billed', align: 'right', render: (r) => formatRupees(r.totalBilled), pdfValue: (r) => formatRupeesPdf(r.totalBilled), excelValue: (r) => r.totalBilled },
-    { key: 'settled', label: isMaal ? 'Received' : 'Paid', align: 'right', render: (r) => formatRupees(r.settled), pdfValue: (r) => formatRupeesPdf(r.settled), excelValue: (r) => r.settled },
+    { key: 'totalBilled', label: 'Total Billed', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.totalBilled)}</span>, pdfValue: (r) => formatRupeesPdf(r.totalBilled), excelValue: (r) => r.totalBilled },
+    { key: 'settled', label: isMaal ? 'Received' : 'Paid', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.settled)}</span>, pdfValue: (r) => formatRupeesPdf(r.settled), excelValue: (r) => r.settled },
     {
       key: 'outstanding',
       label: 'Outstanding',
       align: 'right',
       render: (r) => (
-        <span className={`font-extrabold ${r.outstanding > 0 ? (isMaal ? 'text-primary' : 'text-danger') : 'text-success'}`}>
+        <span className={`font-extrabold whitespace-nowrap ${r.outstanding > 0 ? (isMaal ? 'text-primary' : 'text-danger') : 'text-success'}`}>
           {r.outstanding < 0 ? `${formatRupees(-r.outstanding)} extra` : formatRupees(r.outstanding)}
         </span>
       ),
@@ -47,7 +47,7 @@ export default function CollectionTab({ onReceive }) {
       label: 'Oldest Due Date',
       render: (r) =>
         r.oldestDueDate ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-0.5 whitespace-nowrap">
             <span className={r.isOverdue ? 'font-bold text-danger' : ''}>{formatDateDisplay(r.oldestDueDate)}</span>
             {r.isOverdue && <StatusBadge text="Overdue" tone="danger" />}
           </div>
@@ -62,15 +62,15 @@ export default function CollectionTab({ onReceive }) {
       label: 'Actions',
       align: 'center',
       render: (r) => (
-        <div className="no-print flex flex-wrap justify-center gap-2">
-          <Button variant="secondary" icon={Eye} className="px-3 min-h-[38px]" onClick={() => setDetail(r)}>
+        <div className="no-print flex items-center justify-center gap-1 whitespace-nowrap">
+          <Button size="sm" variant="secondary" icon={Eye} onClick={() => setDetail(r)}>
             Details
           </Button>
           {r.outstanding > 0 && (
             <Button
+              size="sm"
               variant={isMaal ? 'success' : 'accent'}
               icon={HandCoins}
-              className="px-3 min-h-[38px]"
               onClick={() => onReceive({ direction: isMaal ? 'in' : 'out', partyId: r.partyId, against: kind, amount: r.outstanding })}
             >
               {isMaal ? 'Receive Money' : 'Pay Money'}
@@ -84,8 +84,8 @@ export default function CollectionTab({ onReceive }) {
   const title = `Party-wise Pending Collection (${isMaal ? 'Maal' : 'Yarn'})`;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <StatTile label="Total To Receive" value={formatRupees(maal.totalOutstanding)} subtext="From challans, warping and beam bills" icon={ArrowDownCircle} tone="success" />
         <StatTile label="Total To Pay" value={formatRupees(yarn.totalOutstanding)} subtext="Yarn bills not paid yet" icon={ArrowUpCircle} tone="danger" />
       </div>
@@ -108,8 +108,8 @@ export default function CollectionTab({ onReceive }) {
             <ExportBar title={title} subtitle={`As on ${formatDateDisplay(today)}`} columns={exportColumns} rows={rows} filename={`pending-collection-${kind}`} />
           }
         >
-          <label className="no-print flex items-center gap-2 mb-3 text-base font-semibold cursor-pointer">
-            <input type="checkbox" className="w-5 h-5" checked={showSettled} onChange={(e) => setShowSettled(e.target.checked)} />
+          <label className="no-print flex items-center gap-2 mb-2.5 text-sm font-semibold cursor-pointer">
+            <input type="checkbox" className="w-4 h-4" checked={showSettled} onChange={(e) => setShowSettled(e.target.checked)} />
             Show parties with nothing pending
           </label>
           <Table columns={columns} data={rows} emptyMessage={isMaal ? 'Nothing pending to receive.' : 'Nothing pending to pay.'} rowClassName={(r) => (r.isOverdue ? 'bg-bg' : '')} />

@@ -231,7 +231,7 @@ export default function Login() {
               </button>
             </div>
 
-            <Button type="submit" icon={LogIn} fullWidth className="min-h-[46px] text-lg">
+            <Button type="submit" icon={LogIn} size="lg" fullWidth>
               Login Now
             </Button>
           </form>

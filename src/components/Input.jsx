@@ -15,9 +15,9 @@ export default function Input({
   const inputId = id || (label ? `inp-${label.toLowerCase().replace(/[^a-z0-9]/g, '-')}` : undefined);
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex flex-col gap-1 ${className}`}>
       {label && (
-        <label htmlFor={inputId} className="text-base font-bold text-text-main flex items-center gap-1">
+        <label htmlFor={inputId} className="text-xs sm:text-sm font-bold text-text-main flex items-center gap-1">
           <span>{label}</span>
           {required && <span className="text-danger font-extrabold" aria-hidden="true">*</span>}
         </label>
@@ -25,7 +25,7 @@ export default function Input({
       <input
         id={inputId}
         readOnly={readOnly}
-        className={`w-full min-h-[44px] px-4 py-2.5 rounded border-2 text-base font-semibold text-text-main placeholder:text-text-muted transition-colors ${
+        className={`w-full min-h-[36px] px-3 py-1.5 rounded border text-sm font-semibold text-text-main placeholder:text-text-muted transition-colors ${
           readOnly
             ? 'bg-bg border-border cursor-default font-bold'
             : error
@@ -35,12 +35,12 @@ export default function Input({
         {...rest}
       />
       {error ? (
-        <p className="text-sm font-bold text-danger flex items-center gap-1.5">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+        <p className="text-xs font-bold text-danger flex items-center gap-1">
+          <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
           <span>{error}</span>
         </p>
       ) : helper ? (
-        <p className="text-sm font-medium text-text-muted">{helper}</p>
+        <p className="text-xs font-medium text-text-muted">{helper}</p>
       ) : null}
     </div>
   );

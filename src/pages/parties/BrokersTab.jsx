@@ -81,11 +81,11 @@ export default function BrokersTab() {
             label: 'Actions',
             align: 'center',
             render: (r) => (
-              <div className="flex justify-center gap-2">
-                <Button variant="soft" icon={Eye} className="px-3 min-h-[38px]" onClick={() => setDetailId(r.id)}>
+              <div className="flex justify-center gap-1 whitespace-nowrap">
+                <Button size="sm" variant="soft" icon={Eye} onClick={() => setDetailId(r.id)}>
                   Details
                 </Button>
-                <Button variant="secondary" icon={Edit3} className="px-3 min-h-[38px]" onClick={() => open(r)}>
+                <Button size="sm" variant="secondary" icon={Edit3} onClick={() => open(r)}>
                   Edit
                 </Button>
               </div>

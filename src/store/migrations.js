@@ -1,7 +1,7 @@
 import { nextNumber } from '../utils/numbering';
 
 // Bump this whenever the saved data shape changes, and add a step below.
-export const CURRENT_VERSION = 5;
+export const CURRENT_VERSION = 10;
 
 const arr = (value) => (Array.isArray(value) ? value : []);
 
@@ -146,6 +146,89 @@ const migrateV4toV5 = (s) => {
   };
 };
 
+// v5 -> v6: Machines removed.
+// - Work entries lose machineId and get operatorId (the operator of that machine) so operator targets keep working.
+// - The machines list is moved to archivedMachines (not shown) so no data is lost.
+const migrateV5toV6 = (s) => {
+  const machines = arr(s.machines);
+  const operatorOf = new Map(machines.map((m) => [m.id, m.operatorId || '']));
+  const fix = (e) => {
+    // eslint-disable-next-line no-unused-vars
+    const { machineId, ...rest } = e;
+    return { ...rest, operatorId: e.operatorId || operatorOf.get(machineId) || '' };
+  };
+  // eslint-disable-next-line no-unused-vars
+  const { machines: _drop, ...rest } = s;
+  return {
+    ...rest,
+    karigarEntries: arr(s.karigarEntries).map(fix),
+    sareeEntries: arr(s.sareeEntries).map(fix),
+    archivedMachines: [...arr(s.archivedMachines), ...machines],
+  };
+};
+
+// v6 -> v7: Party removed from Daily Beam Entry.
+const migrateV6toV7 = (s) => ({
+  ...s,
+  beamEntries: arr(s.beamEntries).map((b) => {
+    // eslint-disable-next-line no-unused-vars
+    const { partyId, ...rest } = b;
+    return rest;
+  }),
+});
+
+// v7 -> v8: Targets removed.
+// Existing targets are archived (not shown) so no data is lost.
+const migrateV7toV8 = (s) => {
+  const workerTargets = arr(s.workerTargets);
+  const operatorTargets = arr(s.operatorTargets);
+  // eslint-disable-next-line no-unused-vars
+  const { workerTargets: _dropW, operatorTargets: _dropO, ...rest } = s;
+  return {
+    ...rest,
+    archivedWorkerTargets: [...arr(s.archivedWorkerTargets), ...workerTargets],
+    archivedOperatorTargets: [...arr(s.archivedOperatorTargets), ...operatorTargets],
+  };
+};
+
+// v8 -> v9: Daily Beam Entry gains Rate per Meter and Amount.
+const migrateV8toV9 = (s) => ({
+  ...s,
+  beamEntries: arr(s.beamEntries).map((b) => {
+    const rate = Number(b.rate || 0);
+    const meter = Number(b.meter || 0);
+    return {
+      ...b,
+      rate,
+      amount: Number(b.amount ?? Math.round((meter * rate + Number.EPSILON) * 100) / 100),
+    };
+  }),
+});
+
+// v9 -> v10: Challan gains optional GST fields; existing challans default to No GST (0).
+const migrateV9toV10 = (s) => ({
+  ...s,
+  challans: arr(s.challans).map((c) => {
+    const items = arr(c.items);
+    const basic = Math.round(
+      (items.reduce((sum, it) => sum + Number(it.qty || 0) * Number(it.rate || 0), 0) + Number.EPSILON) * 100
+    ) / 100;
+    const gstType = ['none', 'cgst_sgst', 'igst'].includes(c.gstType) ? c.gstType : 'none';
+    const gstRate = gstType === 'none' ? 0 : Math.max(0, Number(c.gstRate || 0));
+    return {
+      ...c,
+      gstType,
+      gstRate,
+      basicAmount: Number(c.basicAmount ?? basic),
+      cgstAmount: Number(c.cgstAmount ?? 0),
+      sgstAmount: Number(c.sgstAmount ?? 0),
+      igstAmount: Number(c.igstAmount ?? 0),
+      totalGst: Number(c.totalGst ?? 0),
+      grandTotal: Number(c.grandTotal ?? basic),
+    };
+  }),
+});
+
 export const migrateState = (raw) => {
   if (!raw || typeof raw !== 'object') return raw;
   let s = { ...raw };
@@ -163,6 +246,11 @@ export const migrateState = (raw) => {
   if (version < 3) s = migrateV2toV3(s);
   if (version < 4) s = migrateV3toV4(s);
   if (version < 5) s = migrateV4toV5(s);
+  if (version < 6) s = migrateV5toV6(s);
+  if (version < 7) s = migrateV6toV7(s);
+  if (version < 8) s = migrateV7toV8(s);
+  if (version < 9) s = migrateV8toV9(s);
+  if (version < 10) s = migrateV9toV10(s);
 
   s.version = CURRENT_VERSION;
   return s;

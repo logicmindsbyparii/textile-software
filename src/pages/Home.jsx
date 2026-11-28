@@ -14,7 +14,6 @@ import {
   PlusCircle,
   Ruler,
   ShoppingBag,
-  Target,
 } from 'lucide-react';
 import { useStore } from '../store';
 import { getLongDateInfo, getTodayString } from '../utils/dateUtils';
@@ -46,23 +45,17 @@ export default function Home() {
   const handleSeeStock = () => navigate('/stock?tab=taka');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Greeting & Help */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">
             Hello, {currentUser?.name}
           </h1>
-          <p className="text-base font-semibold text-text-muted mt-1">
+          <p className="text-sm font-semibold text-text-muted mt-0.5">
             {todayInfo.dayName}, {todayInfo.formatted}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-        {!isAdmin && (
-          <Button variant="secondary" icon={Target} onClick={() => navigate('/targets')}>
-            View Targets
-          </Button>
-        )}
         <HelpButton
           title="Home Screen Guide"
           lines={[
@@ -71,11 +64,10 @@ export default function Home() {
             '3. Tap "See Stock" to open the Stock page with available cloth meters and saree pieces.',
           ]}
         />
-        </div>
       </div>
 
       {/* BIG ACTION BUTTONS (max 6) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <ActionTile
           label="Enter Today's Meter"
           subtext="Add Karigar work"
@@ -119,8 +111,8 @@ export default function Home() {
         />
       </div>
 
-      {/* 6 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatTile
           label="Today's Total Meter"
           value={`${formatQty(metrics.todayMeter)} m`}
@@ -143,6 +135,14 @@ export default function Home() {
           icon={Layers}
           tone="success"
           onClick={handleSeeStock}
+        />
+        <StatTile
+          label="Saree Pieces Available"
+          value={`${formatQty(metrics.sareeAvailablePieces)} pcs`}
+          subtext="Made minus dispatched"
+          icon={Layers}
+          tone="info"
+          onClick={() => navigate('/stock?tab=saree')}
         />
         <StatTile
           label="Pending Orders"
@@ -174,14 +174,6 @@ export default function Home() {
           icon={Cylinder}
           onClick={() => navigate('/warping?tab=beam')}
         />
-        <StatTile
-          label="Saree Pieces Available"
-          value={`${formatQty(metrics.sareeAvailablePieces)} pcs`}
-          subtext="Made minus dispatched"
-          icon={Layers}
-          tone="info"
-          onClick={() => navigate('/stock?tab=saree')}
-        />
         {isAdmin && (
           <>
             <StatTile
@@ -190,6 +182,7 @@ export default function Home() {
               subtext="From challans, warping and beam bills"
               icon={ArrowDownCircle}
               tone="success"
+              className="lg:col-span-2"
               onClick={() => navigate('/money?tab=collection')}
             />
             <StatTile
@@ -198,6 +191,7 @@ export default function Home() {
               subtext="Yarn bills not paid yet"
               icon={ArrowUpCircle}
               tone="danger"
+              className="lg:col-span-2"
               onClick={() => navigate('/money?tab=collection')}
             />
           </>
@@ -236,10 +230,10 @@ export default function Home() {
           footerRow={
             todayRows.length > 0 ? (
               <tr>
-                <td colSpan={2} className="px-4 py-3.5 text-right">
+                <td colSpan={2} className="px-2.5 py-2 text-right">
                   Total Meter Today:
                 </td>
-                <td className="px-4 py-3.5 text-right text-primary">
+                <td className="px-2.5 py-2 text-right text-primary">
                   {formatQty(metrics.todayMeter)} m
                 </td>
               </tr>
@@ -273,18 +267,18 @@ export default function Home() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {computed.clothStock.rows.map((item) => (
                 <div
                   key={item.quality}
-                  className="bg-bg border-2 border-border rounded-card p-4 flex flex-col gap-2"
+                  className="bg-bg border-2 border-border rounded-card p-3 flex flex-col gap-1.5"
                 >
-                  <div className="text-lg font-extrabold text-text-main">{item.quality}</div>
-                  <div className="text-2xl font-extrabold text-primary">
+                  <div className="text-base font-extrabold text-text-main">{item.quality}</div>
+                  <div className="text-xl font-extrabold text-primary">
                     {formatQty(item.availableMeter)} m
                   </div>
-                  <div className="text-sm font-semibold text-text-muted">Available Stock</div>
-                  <div className="pt-2 mt-1 border-t border-border flex justify-between text-sm font-semibold text-text-muted">
+                  <div className="text-xs font-semibold text-text-muted">Available Stock</div>
+                  <div className="pt-1.5 mt-0.5 border-t border-border flex justify-between text-xs font-semibold text-text-muted">
                     <span>Made: {formatQty(item.madeMeter)} m</span>
                     <span>Sent: {formatQty(item.dispatchedMeter)} m</span>
                   </div>

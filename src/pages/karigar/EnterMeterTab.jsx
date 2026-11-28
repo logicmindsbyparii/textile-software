@@ -14,19 +14,19 @@ import Select from '../../components/Select';
 import Table from '../../components/Table';
 
 const Stepper = ({ label, value, onChange, step, helper, unit }) => (
-  <div className="flex flex-col gap-1.5">
-    <label className="text-base font-bold text-text-main flex items-center gap-1">
+  <div className="flex flex-col gap-1">
+    <label className="text-xs sm:text-sm font-bold text-text-main flex items-center gap-1">
       <span>{label}</span>
       <span className="text-danger font-extrabold">*</span>
     </label>
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       <button
         type="button"
         aria-label={`Decrease ${unit}`}
         onClick={() => onChange(Math.max(0, round2(Number(value || 0) - step)))}
-        className="min-w-[46px] min-h-[46px] rounded border-2 border-border bg-bg hover:bg-primary-light hover:border-primary flex items-center justify-center text-text-main cursor-pointer"
+        className="min-w-[36px] min-h-[36px] rounded border border-border bg-bg hover:bg-primary-light hover:border-primary flex items-center justify-center text-text-main cursor-pointer"
       >
-        <Minus className="w-6 h-6 stroke-[2.6]" />
+        <Minus className="w-4 h-4 stroke-[2.5]" />
       </button>
       <input
         type="number"
@@ -35,18 +35,18 @@ const Stepper = ({ label, value, onChange, step, helper, unit }) => (
         value={value}
         aria-label={label}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full min-h-[46px] px-4 rounded border-2 border-border focus:border-primary bg-surface text-center text-2xl font-extrabold text-primary"
+        className="w-full min-h-[36px] px-3 rounded border border-border focus:border-primary bg-surface text-center text-lg font-extrabold text-primary"
       />
       <button
         type="button"
         aria-label={`Increase ${unit}`}
         onClick={() => onChange(round2(Number(value || 0) + step))}
-        className="min-w-[46px] min-h-[46px] rounded border-2 border-border bg-bg hover:bg-primary-light hover:border-primary flex items-center justify-center text-text-main cursor-pointer"
+        className="min-w-[36px] min-h-[36px] rounded border border-border bg-bg hover:bg-primary-light hover:border-primary flex items-center justify-center text-text-main cursor-pointer"
       >
-        <Plus className="w-6 h-6 stroke-[2.6]" />
+        <Plus className="w-4 h-4 stroke-[2.5]" />
       </button>
     </div>
-    <p className="text-sm font-medium text-text-muted">{helper}</p>
+    <p className="text-xs font-medium text-text-muted">{helper}</p>
   </div>
 );
 
@@ -60,23 +60,17 @@ export default function EnterMeterTab({ onAddKarigar }) {
 
   const activeKarigars = useMemo(() => (state.karigars || []).filter((k) => k.status !== 'Left'), [state.karigars]);
   const karigarMap = useMemo(() => new Map((state.karigars || []).map((k) => [k.id, k])), [state.karigars]);
-  const machineMap = useMemo(() => new Map((state.machines || []).map((m) => [m.id, m])), [state.machines]);
-  const machineOptions = useMemo(
-    () =>
-      (state.machines || [])
-        .filter((m) => (isCloth ? m.type !== 'Rapier Jacquard' : true))
-        .sort((a, b) =>
-          isCloth ? 0 : (a.type === 'Rapier Jacquard' ? 0 : 1) - (b.type === 'Rapier Jacquard' ? 0 : 1)
-        )
-        .map((m) => ({ value: m.id, label: `${m.machineNo} (${m.type})` })),
-    [state.machines, isCloth]
+  const operatorMap = useMemo(() => new Map((state.operators || []).map((o) => [o.id, o])), [state.operators]);
+  const operatorOptions = useMemo(
+    () => (state.operators || []).filter((o) => o.status !== 'Left').map((o) => ({ value: o.id, label: o.name })),
+    [state.operators]
   );
 
   const emptyCloth = () => ({
     id: null,
     date: getTodayString(),
     karigarId: '',
-    machineId: '',
+    operatorId: '',
     quality: state.clothQualities?.[0] || '',
     meter: 100,
     remarks: '',
@@ -85,7 +79,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
     id: null,
     date: getTodayString(),
     karigarId: '',
-    machineId: '',
+    operatorId: '',
     designNo: '',
     quality: state.sareeQualities?.[0] || '',
     pieces: 1,
@@ -121,11 +115,6 @@ export default function EnterMeterTab({ onAddKarigar }) {
     setFilterQuality('');
   };
 
-  const handleMachineChange = (machineId) => {
-    const machine = machineMap.get(machineId);
-    setForm((p) => ({ ...p, machineId, karigarId: p.karigarId || machine?.workerId || '' }));
-  };
-
   const submitEntry = (addAnother) => {
     setFormError('');
     const res = isCloth ? actions.saveKarigarEntry(cloth) : actions.saveSareeEntry(saree);
@@ -152,7 +141,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
         id: row.id,
         date: row.date,
         karigarId: row.karigarId,
-        machineId: row.machineId || '',
+        operatorId: row.operatorId || '',
         designNo: row.designNo,
         quality: row.quality,
         pieces: row.pieces,
@@ -164,7 +153,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
         id: row.id,
         date: row.date,
         karigarId: row.karigarId,
-        machineId: row.machineId || '',
+        operatorId: row.operatorId || '',
         quality: row.quality,
         meter: row.meter,
         remarks: row.remarks || '',
@@ -189,7 +178,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
     ...e,
     kind,
     karigarName: karigarMap.get(e.karigarId)?.name || 'Unknown',
-    machineNo: machineMap.get(e.machineId)?.machineNo || '-',
+    operatorName: operatorMap.get(e.operatorId)?.name || '-',
   });
 
   const source = isCloth ? state.karigarEntries || [] : state.sareeEntries || [];
@@ -203,7 +192,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
         .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
         .map((e) => decorate(e, mode)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, today, karigarMap, machineMap, mode]
+    [source, today, karigarMap, operatorMap, mode]
   );
   const todayTotal = round2(todayList.reduce((s, r) => s + qtyOf(r), 0));
   const todayByKarigar = useMemo(() => {
@@ -228,7 +217,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
         )
         .map((e) => decorate(e, mode)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, periodFilter, fromDate, toDate, filterKarigarId, filterQuality, karigarMap, machineMap, mode]
+    [source, periodFilter, fromDate, toDate, filterKarigarId, filterQuality, karigarMap, operatorMap, mode]
   );
   const historyTotal = round2(filteredHistory.reduce((s, r) => s + qtyOf(r), 0));
 
@@ -250,7 +239,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
       ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <BigSwitch
         value={mode}
         onChange={switchMode}
@@ -274,6 +263,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
         rightAction={
           form.id ? (
             <Button
+              size="sm"
               variant="secondary"
               icon={X}
               onClick={() => {
@@ -292,9 +282,9 @@ export default function EnterMeterTab({ onAddKarigar }) {
             e.preventDefault();
             submitEntry(false);
           }}
-          className="space-y-5"
+          className="space-y-3"
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
             <DateBox
               label="Date"
               required
@@ -313,7 +303,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
               options={activeKarigars.map((k) => ({ value: k.id, label: k.name }))}
               helper={isCloth ? 'Who made this cloth?' : 'Who made these sarees?'}
             />
-            <div className="pb-0 md:pb-6">
+            <div className="pb-0 md:pb-5">
               <Button
                 type="button"
                 variant="soft"
@@ -321,12 +311,12 @@ export default function EnterMeterTab({ onAddKarigar }) {
                 fullWidth
                 onClick={() => onAddKarigar((id) => setForm((p) => ({ ...p, karigarId: id })))}
               >
-                + Add Karigar
+                Add Karigar
               </Button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             {!isCloth && (
               <>
                 <Input
@@ -345,7 +335,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
                 </datalist>
               </>
             )}
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1">
               <Select
                 label={isCloth ? 'Cloth Quality' : 'Saree Quality'}
                 required
@@ -358,7 +348,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
               <button
                 type="button"
                 onClick={() => setShowNewQuality((v) => !v)}
-                className="text-left text-sm font-bold text-primary hover:underline cursor-pointer"
+                className="text-left text-xs font-bold text-primary hover:underline cursor-pointer"
               >
                 + Add new quality
               </button>
@@ -385,31 +375,31 @@ export default function EnterMeterTab({ onAddKarigar }) {
           </div>
 
           {showNewQuality && (
-            <div className="p-4 rounded border-2 border-primary bg-primary-light flex flex-wrap items-end gap-3">
+            <div className="p-3 rounded border border-primary bg-primary-light flex flex-wrap items-end gap-2.5">
               <Input
                 label={isCloth ? 'New Cloth Quality Name' : 'New Saree Quality Name'}
-                className="flex-1 basis-full sm:basis-auto sm:min-w-[220px]"
+                className="flex-1 basis-full sm:basis-auto sm:min-w-[200px]"
                 value={newQualityName}
                 onChange={(e) => setNewQualityName(e.target.value)}
                 placeholder={isCloth ? 'Example: Cotton Check 58"' : 'Example: Silk Jacquard'}
               />
-              <Button type="button" icon={Plus} onClick={handleAddInlineQuality}>
+              <Button size="sm" type="button" icon={Plus} onClick={handleAddInlineQuality}>
                 Add Quality
               </Button>
-              <Button type="button" variant="secondary" icon={X} onClick={() => setShowNewQuality(false)}>
+              <Button size="sm" type="button" variant="secondary" icon={X} onClick={() => setShowNewQuality(false)}>
                 Cancel
               </Button>
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <Select
-              label="Machine"
-              value={form.machineId}
-              onChange={(e) => handleMachineChange(e.target.value)}
-              placeholder="No machine (optional)"
-              options={machineOptions}
-              helper="Optional. Picking a machine fills its worker if Karigar is empty"
+              label="Operator"
+              value={form.operatorId}
+              onChange={(e) => setForm({ ...form, operatorId: e.target.value })}
+              placeholder="No operator (optional)"
+              options={operatorOptions}
+              helper="Optional. Operator looking after the loom"
             />
             <Input
               label="Remarks"
@@ -423,9 +413,9 @@ export default function EnterMeterTab({ onAddKarigar }) {
           {formError && (
             <div
               role="alert"
-              className="p-4 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2.5"
+              className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2"
             >
-              <AlertCircle className="w-6 h-6 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{formError}</span>
             </div>
           )}
@@ -485,7 +475,7 @@ export default function EnterMeterTab({ onAddKarigar }) {
               { key: 'karigarName', label: 'Karigar' },
               ...workColumns,
               qtyColumn,
-              { key: 'machineNo', label: 'Machine' },
+              { key: 'operatorName', label: 'Operator' },
               { key: 'createdAt', label: 'Time', align: 'right', render: (r) => formatTimeDisplay(r.createdAt) },
             ]}
             data={todayList}
@@ -541,11 +531,11 @@ export default function EnterMeterTab({ onAddKarigar }) {
 
           <Table
             columns={[
-              { key: 'date', label: 'Date', render: (r) => formatDateDisplay(r.date) },
+              { key: 'date', label: 'Date', render: (r) => <span className="whitespace-nowrap">{formatDateDisplay(r.date)}</span> },
               { key: 'karigarName', label: 'Karigar' },
               ...workColumns,
               qtyColumn,
-              { key: 'machineNo', label: 'Machine' },
+              { key: 'operatorName', label: 'Operator' },
               {
                 key: 'actions',
                 label: 'Actions',
@@ -553,18 +543,18 @@ export default function EnterMeterTab({ onAddKarigar }) {
                 render: (r) => {
                   const canEdit = canSupervisorEditDate(r.date, currentUser, state.settings).allowed;
                   return (
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                       {canEdit && (
-                        <Button variant="secondary" icon={Edit3} onClick={() => handleEdit(r)} className="px-3 min-h-[38px]">
+                        <Button size="sm" variant="secondary" icon={Edit3} onClick={() => handleEdit(r)}>
                           Edit
                         </Button>
                       )}
                       {isAdmin && (
                         <Button
+                          size="sm"
                           variant="outlineDanger"
                           icon={Trash2}
                           onClick={() => setDeleteTarget(r)}
-                          className="px-3 min-h-[38px]"
                         >
                           Remove
                         </Button>
@@ -581,13 +571,13 @@ export default function EnterMeterTab({ onAddKarigar }) {
             footerRow={
               filteredHistory.length > 0 ? (
                 <tr>
-                  <td colSpan={workColumns.length + 2} className="px-4 py-3.5 text-right">
+                  <td colSpan={workColumns.length + 2} className="px-2.5 py-2 text-right">
                     Total:
                   </td>
-                  <td className="px-4 py-3.5 text-right text-primary">
+                  <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">
                     {formatQty(historyTotal)} {unit}
                   </td>
-                  <td colSpan={2} className="px-4 py-3.5" />
+                  <td colSpan={2} className="px-2.5 py-2" />
                 </tr>
               ) : null
             }

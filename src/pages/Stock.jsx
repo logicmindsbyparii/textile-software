@@ -13,7 +13,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { useStore } from '../store';
-import { formatDateDisplay, formatMonthLabel, getCurrentMonth, isDateInFilter } from '../utils/dateUtils';
+import { formatDateDisplay, formatMonthLabel, getCurrentMonth } from '../utils/dateUtils';
 import { formatQty } from '../utils/formatters';
 import { exportTableToExcel } from '../utils/exportExcel';
 import { exportTableToPdf } from '../utils/exportPdf';
@@ -38,7 +38,7 @@ const PERIODS = [
 const HELP = {
   total: [
     '1. Big cards show total meters Made, Dispatched and Available, plus Today, This Month and This Year production.',
-    '2. Use the period buttons to filter the quality-wise and machine-wise tables.',
+    '2. Use the period buttons to filter the quality-wise table.',
     '3. Choose a month to see day-by-day production.',
     '4. Every table has Download PDF and Download Excel buttons.',
   ],
@@ -110,21 +110,6 @@ export default function Stock() {
     [state, selectors, period, fromDate, toDate]
   );
   const dayRows = useMemo(() => selectors.selectDayWiseMeters(state, dayMonth), [state, selectors, dayMonth]);
-  const machineRows = useMemo(
-    () =>
-      selectors
-        .selectMachineProduction(state, period, fromDate, toDate)
-        .sort((a, b) => String(a.machineNo).localeCompare(String(b.machineNo), undefined, { numeric: true })),
-    [state, selectors, period, fromDate, toDate]
-  );
-  const noMachineMeter = useMemo(
-    () =>
-      (state.karigarEntries || [])
-        .filter((e) => !e.machineId && isDateInFilter(e.date, period, fromDate, toDate))
-        .reduce((s, e) => s + Number(e.meter || 0), 0),
-    [state.karigarEntries, period, fromDate, toDate]
-  );
-
   const qualityColumns = [
     { key: 'quality', label: 'Cloth Quality' },
     { key: 'periodMeter', label: `Made (${periodLabel})`, align: 'right', render: (r) => m(r.periodMeter), pdfValue: (r) => m(r.periodMeter), excelValue: (r) => r.periodMeter },
@@ -143,14 +128,6 @@ export default function Stock() {
   const dayColumns = [
     { key: 'date', label: 'Date', render: (r) => formatDateDisplay(r.date), pdfValue: (r) => formatDateDisplay(r.date), excelValue: (r) => formatDateDisplay(r.date) },
     { key: 'entries', label: 'Cloth Entries', align: 'right' },
-    { key: 'meter', label: 'Cloth Meter', align: 'right', render: (r) => <span className="font-extrabold">{m(r.meter)}</span>, pdfValue: (r) => m(r.meter), excelValue: (r) => r.meter },
-    { key: 'pieces', label: 'Saree Pieces', align: 'right', render: (r) => pcs(r.pieces), pdfValue: (r) => pcs(r.pieces), excelValue: (r) => r.pieces },
-  ];
-
-  const machineColumns = [
-    { key: 'machineNo', label: 'Machine No', render: (r) => <span className="font-bold">{r.machineNo}</span>, pdfValue: (r) => r.machineNo },
-    { key: 'type', label: 'Type' },
-    { key: 'status', label: 'Status' },
     { key: 'meter', label: 'Cloth Meter', align: 'right', render: (r) => <span className="font-extrabold">{m(r.meter)}</span>, pdfValue: (r) => m(r.meter), excelValue: (r) => r.meter },
     { key: 'pieces', label: 'Saree Pieces', align: 'right', render: (r) => pcs(r.pieces), pdfValue: (r) => pcs(r.pieces), excelValue: (r) => r.pieces },
   ];
@@ -188,11 +165,11 @@ export default function Stock() {
   const dayPieces = dayRows.reduce((s, r) => s + r.pieces, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">Stock</h1>
-          <p className="text-base font-medium text-text-muted mt-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Stock</h1>
+          <p className="text-sm font-medium text-text-muted mt-0.5">
             Cloth meters and saree pieces made, dispatched and available. All numbers are automatic.
           </p>
         </div>
@@ -213,8 +190,8 @@ export default function Stock() {
       />
 
       {activeTab === 'total' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatTile label="Made" value={m(cloth.totalMadeMeter)} subtext="All cloth made till today" icon={Ruler} tone="primary" />
             <StatTile label="Dispatched" value={m(cloth.totalDispatchedMeter)} subtext="Sent to customers" icon={Truck} tone="info" />
             <StatTile
@@ -225,13 +202,13 @@ export default function Stock() {
               tone={cloth.totalAvailableMeter < 0 ? 'danger' : 'success'}
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatTile label="Today's Production" value={m(prod.todayMeter)} subtext={`Saree: ${pcs(prod.todayPieces)}`} icon={Sun} />
             <StatTile label="This Month" value={m(prod.monthMeter)} subtext={`Saree: ${pcs(prod.monthPieces)}`} icon={CalendarDays} />
             <StatTile label="This Year" value={m(prod.yearMeter)} subtext={`Saree: ${pcs(prod.yearPieces)}`} icon={CalendarRange} />
           </div>
 
-          <div className="flex flex-wrap items-end gap-3 bg-surface p-4 rounded-card border border-border shadow-soft">
+          <div className="flex flex-wrap items-end gap-2.5 bg-surface p-3 rounded-card border border-border shadow-soft">
             <PeriodFilter
               value={period}
               onChange={setPeriod}
@@ -293,45 +270,26 @@ export default function Stock() {
             />
           </Card>
 
-          <Card
-            title="Machine-wise Production"
-            subtitle={`Period: ${periodLabel}${noMachineMeter > 0 ? ` • ${m(noMachineMeter)} entered without a machine` : ''}`}
-            rightAction={
-              <ExportButtons
-                title="Machine-wise Production"
-                subtitle={periodLabel}
-                columns={machineColumns}
-                rows={machineRows}
-                filename="machine-wise-production"
-              />
-            }
-          >
-            <Table
-              columns={machineColumns}
-              data={machineRows}
-              emptyMessage="No machines added yet. Admin can add them in Karigar Work > Machines."
-            />
-          </Card>
         </div>
       )}
 
       {activeTab === 'taka' && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <Card title="Taka Stock by Cloth Quality" subtitle="Made (from Karigar entries) minus Dispatched (delivered to customers)">
             {cloth.rows.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-lg font-bold text-text-main">No cloth qualities tracked yet.</p>
+              <div className="text-center py-6">
+                <p className="text-base font-bold text-text-main">No cloth qualities tracked yet.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {cloth.rows.map((item) => (
-                  <div key={item.quality} className="bg-bg border-2 border-border rounded-card p-5 flex flex-col gap-2">
-                    <div className="text-lg font-extrabold text-text-main">{item.quality}</div>
-                    <div className={`text-3xl font-extrabold mt-1 ${item.availableMeter < 0 ? 'text-danger' : 'text-primary'}`}>
+                  <div key={item.quality} className="bg-bg border-2 border-border rounded-card p-3.5 flex flex-col gap-1.5">
+                    <div className="text-sm sm:text-base font-extrabold text-text-main">{item.quality}</div>
+                    <div className={`text-xl sm:text-2xl font-extrabold mt-0.5 ${item.availableMeter < 0 ? 'text-danger' : 'text-primary'}`}>
                       {m(item.availableMeter)}
                     </div>
-                    <div className="text-sm font-semibold text-text-muted">Available (meter)</div>
-                    <div className="pt-3 mt-1 border-t border-border flex justify-between gap-2 text-sm font-semibold text-text-muted">
+                    <div className="text-xs font-semibold text-text-muted">Available (meter)</div>
+                    <div className="pt-2 mt-1 border-t border-border flex justify-between gap-2 text-xs font-semibold text-text-muted">
                       <span>Made: {m(item.madeMeter)}</span>
                       <span>Dispatched: {m(item.dispatchedMeter)}</span>
                     </div>
@@ -366,11 +324,11 @@ export default function Stock() {
       )}
 
       {activeTab === 'saree' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatTile label="Made Pieces" value={pcs(saree.totalMadePieces)} icon={Layers} tone="primary" />
             <StatTile label="Dispatched Pieces" value={pcs(saree.totalDispatchedPieces)} icon={Truck} tone="info" />
-            <StatTile label="Available Pieces" value={pcs(saree.totalAvailablePieces)} icon={PackageCheck} tone="success" />
+            <StatTile label="Available Pieces" value={pcs(saree.totalAvailablePieces)} icon={PackageCheck} tone={saree.totalAvailablePieces < 0 ? 'danger' : 'success'} />
           </div>
           <Card
             title="Saree Stock by Design No and Quality"

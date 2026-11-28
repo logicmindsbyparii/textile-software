@@ -100,19 +100,19 @@ export default function ReceivePayTab({ prefill, onPrefillUsed }) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card
         title={form.id ? `Edit ${form.no}` : isIn ? 'Money In (Receipt)' : 'Money Out (Payment)'}
         subtitle={form.id ? 'Change details and tap Update' : `Will be saved as ${nextNo}. It reduces the party's outstanding.`}
         rightAction={
           form.id ? (
-            <Button variant="secondary" icon={X} onClick={() => reset()}>
+            <Button size="sm" variant="secondary" icon={X} onClick={() => reset()}>
               Cancel Edit
             </Button>
           ) : null
         }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-3">
           {!form.id && (
             <BigSwitch
               value={form.direction}
@@ -123,7 +123,7 @@ export default function ReceivePayTab({ prefill, onPrefillUsed }) {
               ]}
             />
           )}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <DateBox label="Date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
             <Select
               label="Party"
@@ -149,19 +149,19 @@ export default function ReceivePayTab({ prefill, onPrefillUsed }) {
               ]}
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <Input label="Amount (₹)" required type="number" step="0.01" min="0" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0" />
             <Select label="Mode" value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })} placeholder="" options={MODES} />
             <Input label="Reference" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} placeholder="Cheque / UPI / NEFT no (optional)" />
           </div>
           <Input label="Remarks" value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} placeholder="Optional note" />
           {error && (
-            <div role="alert" className="p-4 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2.5">
-              <AlertCircle className="w-6 h-6 flex-shrink-0" />
+            <div role="alert" className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
-          <Button type="submit" icon={Save} variant={isIn ? 'success' : 'primary'} className="w-full sm:w-auto sm:min-w-[200px]">
+          <Button type="submit" icon={Save} variant={isIn ? 'success' : 'primary'} className="w-full sm:w-auto sm:min-w-[170px]">
             {form.id ? 'Update' : isIn ? 'Save Money In' : 'Save Money Out'}
           </Button>
         </form>
@@ -196,13 +196,13 @@ export default function ReceivePayTab({ prefill, onPrefillUsed }) {
                 align: 'center',
                 render: (r) =>
                   r.orderId ? (
-                    <span className="text-sm font-bold text-text-muted">Order advance (edit in Orders)</span>
+                    <span className="text-xs font-bold text-text-muted whitespace-nowrap">Order advance (edit in Orders)</span>
                   ) : (
-                    <div className="flex justify-center gap-2">
+                    <div className="flex justify-center gap-1 whitespace-nowrap">
                       <Button
+                        size="sm"
                         variant="secondary"
                         icon={Edit3}
-                        className="px-3 min-h-[38px]"
                         onClick={() => {
                           setError('');
                           setForm({ ...r, amount: String(r.amount) });
@@ -211,7 +211,7 @@ export default function ReceivePayTab({ prefill, onPrefillUsed }) {
                       >
                         Edit
                       </Button>
-                      <Button variant="outlineDanger" icon={Trash2} className="px-3 min-h-[38px]" onClick={() => setDeleteTarget(r)}>
+                      <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTarget(r)}>
                         Remove
                       </Button>
                     </div>

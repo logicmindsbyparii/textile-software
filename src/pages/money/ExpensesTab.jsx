@@ -62,25 +62,25 @@ export default function ExpensesTab() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card
         title={form.id ? 'Edit Expense' : 'Add Expense'}
         rightAction={
           form.id ? (
-            <Button variant="secondary" icon={X} onClick={() => { setForm(emptyForm()); setError(''); }}>
+            <Button size="sm" variant="secondary" icon={X} onClick={() => { setForm(emptyForm()); setError(''); }}>
               Cancel Edit
             </Button>
           ) : null
         }
       >
-        <form onSubmit={handleSave} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <form onSubmit={handleSave} className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <DateBox label="Date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
             <Select label="Category" required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="" options={EXPENSE_CATEGORIES} />
             <Input label="Amount (₹)" required type="number" step="0.01" min="0" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0" />
             <Select label="Mode" value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })} placeholder="" options={['Cash', 'Bank', 'UPI']} />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {form.category === 'Broker Commission' && (
               <Select
                 label="Broker"
@@ -94,20 +94,20 @@ export default function ExpensesTab() {
             <Input label="Remarks" value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} placeholder="Optional note" />
           </div>
           {error && (
-            <div role="alert" className="p-4 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2.5">
-              <AlertCircle className="w-6 h-6 flex-shrink-0" />
+            <div role="alert" className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
-          <Button type="submit" icon={Save} className="w-full sm:w-auto sm:min-w-[200px]">
+          <Button type="submit" icon={Save} className="w-full sm:w-auto sm:min-w-[170px]">
             {form.id ? 'Update Expense' : 'Save Expense'}
           </Button>
         </form>
       </Card>
 
       <Card title="Expenses" subtitle={`Total: ${formatRupees(total)}`} rightAction={<ExportBar title="Expenses" columns={columns} rows={rows} filename="expenses" print={false} summaryLines={[`Total: ${formatRupeesPdf(total)}`]} />}>
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-end gap-3 bg-bg p-3 rounded border border-border">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-end gap-2.5 bg-bg p-2.5 rounded border border-border">
             <PeriodFilter
               value={period}
               onChange={setPeriod}
@@ -123,13 +123,13 @@ export default function ExpensesTab() {
               onFromChange={setFromDate}
               onToChange={setToDate}
             />
-            <Select label="Category" className="flex-1 basis-full sm:basis-auto sm:min-w-[180px]" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="All Categories" options={EXPENSE_CATEGORIES} />
+            <Select label="Category" className="flex-1 basis-full sm:basis-auto sm:min-w-[170px]" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="All Categories" options={EXPENSE_CATEGORIES} />
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {byCategory.map(({ c, amount }) => (
-              <div key={c} className="bg-bg border border-border rounded p-3">
-                <div className="text-sm font-bold text-text-muted">{c}</div>
-                <div className="text-lg font-extrabold">{formatRupees(amount)}</div>
+              <div key={c} className="bg-bg border border-border rounded p-2.5">
+                <div className="text-xs font-bold text-text-muted">{c}</div>
+                <div className="text-base font-extrabold">{formatRupees(amount)}</div>
               </div>
             ))}
           </div>
@@ -141,11 +141,11 @@ export default function ExpensesTab() {
                 label: 'Actions',
                 align: 'center',
                 render: (r) => (
-                  <div className="flex justify-center gap-2">
+                  <div className="flex justify-center gap-1 whitespace-nowrap">
                     <Button
+                      size="sm"
                       variant="secondary"
                       icon={Edit3}
-                      className="px-3 min-h-[38px]"
                       onClick={() => {
                         setError('');
                         setForm({ ...r, amount: String(r.amount), brokerId: r.brokerId || '' });
@@ -154,7 +154,7 @@ export default function ExpensesTab() {
                     >
                       Edit
                     </Button>
-                    <Button variant="outlineDanger" icon={Trash2} className="px-3 min-h-[38px]" onClick={() => setDeleteTarget(r)}>
+                    <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTarget(r)}>
                       Remove
                     </Button>
                   </div>

@@ -1,7 +1,8 @@
 import { diffDays, formatDateDisplay, getTodayString } from '../utils/dateUtils';
 import { round2 } from '../utils/formatters';
 import { normalizeGst } from '../utils/gst';
-import { MACHINE_TYPES, selectAvailableStock, selectOrderDelivered, selectPartyDetails } from './selectors';
+import { calculateChallanGst, calculateChallanItemsSummary } from '../utils/gst';
+import { selectOrderDelivered, selectPartyDetails } from './selectors';
 import { nextNumber, sameText } from '../utils/numbering';
 
 const makeId = (prefix) => `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
@@ -339,7 +340,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     if (meter <= 0) return { ok: false, error: 'Please enter Meter greater than 0.' };
 
     const karigar = (state.karigars || []).find((k) => k.id === payload.karigarId);
-    const machineId = payload.machineId || '';
+    const operatorId = payload.operatorId || '';
     const now = new Date().toISOString();
 
     if (payload.id) {
@@ -364,7 +365,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
                 ...item,
                 date: payload.date,
                 karigarId: payload.karigarId,
-                machineId,
+                operatorId,
                 quality: payload.quality,
                 meter,
                 remarks: String(payload.remarks || '').trim(),
@@ -383,7 +384,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       id: makeId('KE'),
       date: payload.date,
       karigarId: payload.karigarId,
-      machineId,
+      operatorId,
       quality: payload.quality,
       meter,
       remarks: String(payload.remarks || '').trim(),
@@ -425,7 +426,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     }
 
     const karigar = (state.karigars || []).find((k) => k.id === payload.karigarId);
-    const machineId = payload.machineId || '';
+    const operatorId = payload.operatorId || '';
     const remarks = String(payload.remarks || '').trim();
     const now = new Date().toISOString();
 
@@ -452,7 +453,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
                 designNo,
                 quality: payload.quality,
                 pieces,
-                machineId,
+                operatorId,
                 remarks,
                 pieceRateSnapshot,
                 updatedBy: actorName,
@@ -472,7 +473,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       designNo,
       quality: payload.quality,
       pieces,
-      machineId,
+      operatorId,
       remarks,
       pieceRateSnapshot: round2(karigar?.pieceRate || 0),
       createdBy: actorName,
@@ -489,53 +490,6 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       ...prev,
       sareeEntries: (prev.sareeEntries || []).filter((e) => e.id !== id),
     }));
-    showToast('Saved successfully');
-    return { ok: true };
-  };
-
-  const saveMachine = (payload) => {
-    if (!isAdmin) return { ok: false, error: 'Only Admin can add or edit machines.' };
-    const machineNo = String(payload.machineNo || '').trim();
-    if (!machineNo) return { ok: false, error: 'Please write the Machine No.' };
-    if (!MACHINE_TYPES.includes(payload.type)) return { ok: false, error: 'Please choose the Machine Type.' };
-    const dup = (state.machines || []).find((m) => m.id !== payload.id && sameText(m.machineNo, machineNo));
-    if (dup) return { ok: false, error: `Machine No "${machineNo}" already exists. Please use another number.` };
-
-    const record = {
-      machineNo,
-      type: payload.type,
-      workerId: payload.workerId || '',
-      operatorId: payload.operatorId || '',
-      status: payload.status === 'Stopped' ? 'Stopped' : 'Running',
-    };
-
-    if (payload.id) {
-      setState((prev) => ({
-        ...prev,
-        machines: (prev.machines || []).map((m) =>
-          m.id === payload.id ? { ...m, ...record, updatedBy: actorName, updatedAt: new Date().toISOString() } : m
-        ),
-      }));
-    } else {
-      const newMachine = { id: makeId('MC'), ...record, createdBy: actorName, createdAt: new Date().toISOString() };
-      setState((prev) => ({ ...prev, machines: [...(prev.machines || []), newMachine] }));
-    }
-    showToast('Saved successfully');
-    return { ok: true };
-  };
-
-  const deleteMachine = (id) => {
-    if (!isAdmin) return { ok: false, error: 'Only Admin can remove machines.' };
-    const used =
-      (state.karigarEntries || []).some((e) => e.machineId === id) ||
-      (state.sareeEntries || []).some((e) => e.machineId === id);
-    if (used) {
-      return {
-        ok: false,
-        error: 'Cannot remove this machine because work entries are saved on it. Set its Status to "Stopped" instead.',
-      };
-    }
-    setState((prev) => ({ ...prev, machines: (prev.machines || []).filter((m) => m.id !== id) }));
     showToast('Saved successfully');
     return { ok: true };
   };
@@ -656,6 +610,11 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     if (!payload.material) return { ok: false, error: 'Please select the Material / Yarn Quality.' };
     const meter = round2(payload.meter);
     if (meter <= 0) return { ok: false, error: 'Please enter Total Meter greater than 0.' };
+    const rawRate = String(payload.rate ?? '').trim();
+    if (rawRate === '') return { ok: false, error: 'Please enter Rate per Meter.' };
+    const rate = round2(rawRate);
+    if (rate < 0) return { ok: false, error: 'Rate per Meter cannot be negative.' };
+    const amount = round2(meter * rate);
 
     const person = (state.warpingPeople || []).find((p) => p.id === payload.personId);
     const record = {
@@ -664,7 +623,8 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       beamNo,
       material: payload.material,
       meter,
-      partyId: payload.partyId || '',
+      rate,
+      amount,
       remarks: String(payload.remarks || '').trim(),
     };
     const now = new Date().toISOString();
@@ -680,9 +640,12 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
         existing.personId === payload.personId ? round2(existing.rateSnapshot) : round2(person?.ratePerBeam || 0);
       setState((prev) => ({
         ...prev,
-        beamEntries: (prev.beamEntries || []).map((b) =>
-          b.id === payload.id ? { ...b, ...record, rateSnapshot, updatedBy: actorName, updatedAt: now } : b
-        ),
+        beamEntries: (prev.beamEntries || []).map((b) => {
+          if (b.id !== payload.id) return b;
+          // eslint-disable-next-line no-unused-vars
+          const { partyId: _drop, ...rest } = b;
+          return { ...rest, ...record, rateSnapshot, updatedBy: actorName, updatedAt: now };
+        }),
       }));
       showToast('Saved successfully');
       return { ok: true };
@@ -798,47 +761,6 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       ...prev,
       warpingTransactions: (prev.warpingTransactions || []).filter((t) => t.id !== id),
     }));
-    showToast('Saved successfully');
-    return { ok: true };
-  };
-
-  // ---------- TARGETS ----------
-  // kind: 'worker' | 'operator'
-  const saveTarget = (kind, payload) => {
-    if (!isAdmin) return { ok: false, error: 'Only Admin can add or edit targets.' };
-    const key = kind === 'operator' ? 'operatorTargets' : 'workerTargets';
-    if (!payload.personId) return { ok: false, error: kind === 'operator' ? 'Please select an Operator.' : 'Please select a Worker.' };
-    const period = payload.period === 'monthly' ? 'monthly' : 'daily';
-    const date = period === 'daily' ? String(payload.date || '') : '';
-    const month = period === 'monthly' ? String(payload.month || '') : '';
-    if (period === 'daily' && !date) return { ok: false, error: 'Please pick the Date for this target.' };
-    if (period === 'monthly' && !month) return { ok: false, error: 'Please pick the Month for this target.' };
-    const targetMeter = round2(payload.targetMeter);
-    if (targetMeter <= 0) return { ok: false, error: 'Please enter Target Meter greater than 0.' };
-
-    const dup = (state[key] || []).find(
-      (t) => t.id !== payload.id && t.personId === payload.personId && t.period === period && t.date === date && t.month === month
-    );
-    if (dup) return { ok: false, error: 'This person already has a target for this day or month. Please edit that one.' };
-
-    const record = { personId: payload.personId, period, date, month, targetMeter };
-    if (payload.id) {
-      setState((prev) => ({
-        ...prev,
-        [key]: (prev[key] || []).map((t) => (t.id === payload.id ? { ...t, ...record, updatedBy: actorName } : t)),
-      }));
-    } else {
-      const target = { id: makeId('TG'), ...record, createdBy: actorName, createdAt: new Date().toISOString() };
-      setState((prev) => ({ ...prev, [key]: [target, ...(prev[key] || [])] }));
-    }
-    showToast('Saved successfully');
-    return { ok: true };
-  };
-
-  const deleteTarget = (kind, id) => {
-    if (!isAdmin) return { ok: false, error: 'Only Admin can remove targets.' };
-    const key = kind === 'operator' ? 'operatorTargets' : 'workerTargets';
-    setState((prev) => ({ ...prev, [key]: (prev[key] || []).filter((t) => t.id !== id) }));
     showToast('Saved successfully');
     return { ok: true };
   };
@@ -995,26 +917,6 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     }
     if (items.length === 0) return { ok: false, error: 'Please add at least one item row.' };
 
-    // Stock check (ignoring this challan's own old quantity when editing)
-    const stock = selectAvailableStock(state, payload.id);
-    const need = new Map();
-    items.forEach((it) => {
-      const key = it.kind === 'saree' ? `saree|${it.designNo}__${it.quality}` : `cloth|${it.quality}`;
-      need.set(key, round2((need.get(key) || 0) + it.qty));
-    });
-    for (const [key, qty] of need.entries()) {
-      const [kind, k] = key.split('|');
-      const available = round2((kind === 'saree' ? stock.saree.get(k) : stock.cloth.get(k)) || 0);
-      if (qty > available + 0.001) {
-        const label = kind === 'saree' ? `Saree ${k.replace('__', ' / ')}` : k;
-        const unit = kind === 'saree' ? 'pcs' : 'm';
-        return {
-          ok: false,
-          error: `Not enough stock for ${label}. Available: ${available} ${unit}, in challan: ${qty} ${unit}.`,
-        };
-      }
-    }
-
     const order = payload.orderId ? (state.orders || []).find((o) => o.id === payload.orderId) : null;
     if (payload.orderId && !order) return { ok: false, error: 'Linked order not found.' };
     if (order && order.partyId !== payload.partyId) return { ok: false, error: 'The linked order belongs to another party.' };
@@ -1027,6 +929,18 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
         ? Number(existing.commissionPct || 0)
         : Number(broker?.commissionPct || 0);
 
+    const gstType = ['none', 'cgst_sgst', 'igst'].includes(payload.gstType) ? payload.gstType : 'none';
+    const rawGstRate = gstType === 'none' ? 0 : round2(payload.gstRate || 0);
+    if (gstType !== 'none' && (rawGstRate < 0 || rawGstRate > 100)) {
+      return { ok: false, error: 'GST Rate must be between 0% and 100%.' };
+    }
+    const itemsSummary = calculateChallanItemsSummary(items);
+    const gst = calculateChallanGst({
+      basicAmount: itemsSummary.basicAmount,
+      gstType,
+      gstRate: rawGstRate,
+    });
+
     const record = {
       date: payload.date,
       partyId: payload.partyId,
@@ -1034,6 +948,14 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       brokerId: payload.brokerId || '',
       commissionPct,
       items,
+      basicAmount: gst.basicAmount,
+      gstType: gst.gstType,
+      gstRate: gst.gstRate,
+      cgstAmount: gst.cgstAmount,
+      sgstAmount: gst.sgstAmount,
+      igstAmount: gst.igstAmount,
+      totalGst: gst.totalGst,
+      grandTotal: gst.grandTotal,
       transportName: String(payload.transportName || '').trim(),
       vehicleNo: String(payload.vehicleNo || '').trim().toUpperCase(),
       lrNo: String(payload.lrNo || '').trim(),
@@ -1289,8 +1211,6 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     addSareeQuality,
     saveSareeEntry,
     deleteSareeEntry,
-    saveMachine,
-    deleteMachine,
     saveOperator,
     saveWarpingPerson,
     saveBeamEntry,
@@ -1299,8 +1219,6 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     deleteWarpBill,
     addWarpingTransaction,
     deleteWarpingTransaction,
-    saveTarget,
-    deleteTarget,
     addKarigarTransaction,
     deleteKarigarTransaction,
     saveOrder,

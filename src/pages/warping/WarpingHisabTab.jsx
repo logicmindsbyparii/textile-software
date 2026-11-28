@@ -136,7 +136,7 @@ export default function WarpingHisabTab() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <BigSwitch
         value={view}
         onChange={setView}
@@ -153,21 +153,21 @@ export default function WarpingHisabTab() {
           subtitle="Salary = beams completed × rate per beam saved on each beam"
           rightAction={
             person && data ? (
-              <div className="no-print flex flex-wrap gap-2">
-                <Button variant="soft" icon={FileText} onClick={downloadPdf}>
+              <div className="no-print flex flex-wrap gap-1.5">
+                <Button size="sm" variant="soft" icon={FileText} onClick={downloadPdf}>
                   PDF
                 </Button>
-                <Button variant="success" icon={FileSpreadsheet} onClick={downloadExcel}>
+                <Button size="sm" variant="success" icon={FileSpreadsheet} onClick={downloadExcel}>
                   Excel
                 </Button>
-                <Button variant="secondary" icon={Printer} onClick={() => window.print()}>
+                <Button size="sm" variant="secondary" icon={Printer} onClick={() => window.print()}>
                   Print
                 </Button>
               </div>
             ) : null
           }
         >
-          <div className="no-print grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end mb-5">
+          <div className="no-print grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-end mb-4">
             <Select
               label="Choose Person"
               className="lg:col-span-2"
@@ -227,7 +227,7 @@ export default function WarpingHisabTab() {
               label: 'Remove',
               align: 'center',
               render: (r) => (
-                <Button variant="outlineDanger" icon={Trash2} className="px-3 min-h-[38px]" onClick={() => setDeleteTx(r)}>
+                <Button size="sm" variant="outlineDanger" icon={Trash2} onClick={() => setDeleteTx(r)}>
                   Remove
                 </Button>
               ),

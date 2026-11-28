@@ -28,7 +28,7 @@ export default function PeriodFilter({
             type="button"
             onClick={() => onChange(p.id)}
             aria-pressed={value === p.id}
-            className={`min-h-[40px] px-3 rounded border-2 text-base font-bold cursor-pointer transition-colors ${
+            className={`min-h-[30px] px-2.5 rounded border text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
               value === p.id
                 ? 'bg-primary text-surface border-primary'
                 : 'bg-surface text-text-main border-border hover:border-primary'
@@ -51,7 +51,7 @@ export default function PeriodFilter({
 // Two (or more) big switch buttons, e.g. "Cloth (Meter) | Saree (Pieces)"
 export function BigSwitch({ options, value, onChange }) {
   return (
-    <div className="no-print grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="no-print grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {options.map((opt) => {
         const active = value === opt.id;
         const Icon = opt.icon;
@@ -61,17 +61,17 @@ export function BigSwitch({ options, value, onChange }) {
             type="button"
             onClick={() => onChange(opt.id)}
             aria-pressed={active}
-            className={`min-h-[52px] px-4 py-2.5 rounded border-2 text-left flex items-center gap-3 cursor-pointer transition-colors ${
+            className={`min-h-[42px] px-3 py-2 rounded border-2 text-left flex items-center gap-2.5 cursor-pointer transition-colors ${
               active
                 ? 'bg-primary text-surface border-primary'
                 : 'bg-surface text-text-main border-border hover:border-primary'
             }`}
           >
-            {Icon && <Icon className="w-6 h-6 flex-shrink-0" />}
+            {Icon && <Icon className="w-5 h-5 flex-shrink-0" />}
             <span>
-              <span className="block text-lg font-extrabold">{opt.label}</span>
+              <span className="block text-sm sm:text-base font-extrabold">{opt.label}</span>
               {opt.sub && (
-                <span className={`block text-sm font-semibold ${active ? 'text-surface' : 'text-text-muted'}`}>
+                <span className={`block text-xs font-semibold ${active ? 'text-surface' : 'text-text-muted'}`}>
                   {opt.sub}
                 </span>
               )}
@@ -93,7 +93,7 @@ export function StatusBadge({ text, tone = 'success' }) {
       ? 'border-info text-info'
       : 'border-success text-success';
   return (
-    <span className={`inline-block px-3 py-1 rounded text-sm font-extrabold border bg-bg whitespace-nowrap ${cls}`}>
+    <span className={`inline-block px-2 py-0.5 rounded text-xs font-extrabold border bg-bg whitespace-nowrap ${cls}`}>
       {text}
     </span>
   );
@@ -104,7 +104,7 @@ export function ErrorBox({ message }) {
   return (
     <div
       role="alert"
-      className="p-4 rounded border-2 border-danger bg-bg text-danger text-base font-bold"
+      className="p-3 rounded border border-danger bg-bg text-danger text-sm font-bold"
     >
       {message}
     </div>

@@ -149,7 +149,7 @@ export default function HisabTab() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <BigSwitch
         value={view}
         onChange={setView}
@@ -166,7 +166,7 @@ export default function HisabTab() {
         />
 
         {view === 'monthly' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Card
               title="Karigar Hisab (Monthly Account)"
               subtitle="Earning = Meter × saved meter rate + Saree pieces × saved piece rate"
@@ -174,6 +174,7 @@ export default function HisabTab() {
                 karigar && (
                   <div className="no-print flex flex-wrap gap-2">
                     <Button
+                      size="sm"
                       variant="soft"
                       icon={FileText}
                       onClick={() =>
@@ -188,14 +189,14 @@ export default function HisabTab() {
                     >
                       Download PDF
                     </Button>
-                    <Button variant="secondary" icon={Printer} onClick={() => window.print()}>
+                    <Button size="sm" variant="secondary" icon={Printer} onClick={() => window.print()}>
                       Print
                     </Button>
                   </div>
                 )
               }
             >
-              <div className="no-print grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end mb-6">
+              <div className="no-print grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-end mb-4">
                 <Select
                   label="Choose Karigar"
                   className="lg:col-span-2"
@@ -273,7 +274,7 @@ export default function HisabTab() {
                     label: 'Remove',
                     align: 'center',
                     render: (r) => (
-                      <Button variant="outlineDanger" icon={Trash2} className="no-print px-3 min-h-[38px]" onClick={() => setDeleteTx(r)}>
+                      <Button size="sm" variant="outlineDanger" icon={Trash2} className="no-print" onClick={() => setDeleteTx(r)}>
                         Remove
                       </Button>
                     ),

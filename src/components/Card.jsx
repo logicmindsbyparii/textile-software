@@ -13,19 +13,19 @@ export default function Card({
       className={`bg-surface border border-border rounded-card shadow-soft ${className}`}
     >
       {(title || subtitle || rightAction) && (
-        <div className="px-4 py-3 sm:px-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+        <div className="px-3.5 py-2 sm:px-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
           <div>
             {title && (
-              <h2 className="text-xl font-bold text-text-main leading-snug">{title}</h2>
+              <h2 className="text-base sm:text-lg font-extrabold text-text-main leading-snug">{title}</h2>
             )}
             {subtitle && (
-              <p className="text-sm font-medium text-text-muted mt-0.5">{subtitle}</p>
+              <p className="text-xs font-medium text-text-muted mt-0.5">{subtitle}</p>
             )}
           </div>
           {rightAction && <div className="flex items-center gap-2">{rightAction}</div>}
         </div>
       )}
-      <div className={`p-4 sm:p-5 ${bodyClassName}`}>{children}</div>
+      <div className={`p-3 sm:p-4 ${bodyClassName}`}>{children}</div>
     </section>
   );
 }

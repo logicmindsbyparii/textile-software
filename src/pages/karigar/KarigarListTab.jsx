@@ -42,7 +42,7 @@ export default function KarigarListTab({ onOpenKarigar }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <BigSwitch
         value={view}
         onChange={setView}
@@ -57,8 +57,8 @@ export default function KarigarListTab({ onOpenKarigar }) {
           title="Workers (Karigar List)"
           subtitle="All factory workers and their working status"
           rightAction={
-            <Button icon={UserPlus} onClick={() => onOpenKarigar(null)}>
-              + Add Karigar
+            <Button size="sm" icon={UserPlus} onClick={() => onOpenKarigar(null)}>
+              Add Karigar
             </Button>
           }
         >
@@ -96,9 +96,9 @@ export default function KarigarListTab({ onOpenKarigar }) {
                       align: 'center',
                       render: (r) => (
                         <Button
+                          size="sm"
                           variant="secondary"
                           icon={Edit3}
-                          className="px-3 min-h-[38px]"
                           onClick={() =>
                             onOpenKarigar({
                               id: r.id,
@@ -128,7 +128,7 @@ export default function KarigarListTab({ onOpenKarigar }) {
       {view === 'operators' && (
         <Card
           title="Operators"
-          subtitle="Operators look after machines. They are not login users."
+          subtitle="Operators look after the looms. They are not login users."
           rightAction={
             <Button icon={UserPlus} onClick={() => openOperator(null)}>
               + Add Operator
@@ -139,15 +139,6 @@ export default function KarigarListTab({ onOpenKarigar }) {
             columns={[
               { key: 'name', label: 'Operator Name', render: (r) => <span className="font-bold">{r.name}</span> },
               { key: 'mobile', label: 'Mobile', render: (r) => r.mobile || '-' },
-              {
-                key: 'machines',
-                label: 'Machines',
-                render: (r) =>
-                  (state.machines || [])
-                    .filter((m) => m.operatorId === r.id)
-                    .map((m) => m.machineNo)
-                    .join(', ') || '-',
-              },
               statusColumn,
               ...(isAdmin
                 ? [
@@ -156,7 +147,7 @@ export default function KarigarListTab({ onOpenKarigar }) {
                       label: 'Edit',
                       align: 'center',
                       render: (r) => (
-                        <Button variant="secondary" icon={Edit3} className="px-3 min-h-[38px]" onClick={() => openOperator(r)}>
+                        <Button size="sm" variant="secondary" icon={Edit3} onClick={() => openOperator(r)}>
                           Edit
                         </Button>
                       ),
