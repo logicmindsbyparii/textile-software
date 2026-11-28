@@ -31,11 +31,11 @@ export default function Home() {
   const handleSeeStock = () => navigate('/stock?tab=taka');
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Greeting & Help */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">
+          <h1 className="text-2xl sm:text-[26px] font-extrabold text-text-main leading-tight">
             Hello, {currentUser?.name}
           </h1>
           <p className="text-sm font-semibold text-text-muted mt-0.5">
@@ -53,7 +53,7 @@ export default function Home() {
       </div>
 
       {/* BIG ACTION BUTTONS (max 6) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         <ActionTile
           label="Enter Today's Meter"
           subtext="Add Karigar work"
@@ -98,8 +98,9 @@ export default function Home() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <StatTile
+          size="lg"
           label="Today's Total Meter"
           value={`${formatQty(metrics.todayMeter)} m`}
           subtext={`${metrics.todayEntries.length} entries today • Saree: ${formatQty(metrics.todaySareePieces)} pcs`}
@@ -107,6 +108,7 @@ export default function Home() {
           tone="primary"
         />
         <StatTile
+          size="lg"
           label="Yarn Available"
           value={`${formatQty(metrics.yarnAvailableKg)} KG`}
           subtext="Total yarn bought, all qualities"
@@ -115,6 +117,7 @@ export default function Home() {
           onClick={() => navigate('/yarn?tab=stock')}
         />
         <StatTile
+          size="lg"
           label="Cloth Stock"
           value={`${formatQty(metrics.clothAvailableMeter)} m`}
           subtext="Ready meters in factory"
@@ -123,6 +126,7 @@ export default function Home() {
           onClick={handleSeeStock}
         />
         <StatTile
+          size="lg"
           label="Saree Pieces Available"
           value={`${formatQty(metrics.sareeAvailablePieces)} pcs`}
           subtext="Made minus dispatched"
@@ -131,6 +135,7 @@ export default function Home() {
           onClick={() => navigate('/stock?tab=saree')}
         />
         <StatTile
+          size="lg"
           label="Pending Orders"
           value={metrics.pendingOrdersCount}
           subtext="Orders not delivered yet"
@@ -138,6 +143,7 @@ export default function Home() {
           onClick={() => navigate('/orders')}
         />
         <StatTile
+          size="lg"
           label="Due in Next 3 Days"
           value={metrics.dueSoonOrdersCount}
           badgeText="Due Soon"
@@ -146,6 +152,7 @@ export default function Home() {
           onClick={() => navigate('/orders?filter=due_soon')}
         />
         <StatTile
+          size="lg"
           label="Overdue Orders"
           value={metrics.overdueOrdersCount}
           badgeText="Overdue"
@@ -154,6 +161,7 @@ export default function Home() {
           onClick={() => navigate('/orders')}
         />
         <StatTile
+          size="lg"
           label="Beams Completed Today"
           value={metrics.beamsToday}
           subtext="From Daily Beam Entry"
@@ -163,6 +171,7 @@ export default function Home() {
         {isAdmin && (
           <>
             <StatTile
+              size="lg"
               label="Total Money To Receive"
               value={formatRupees(metrics.totalToReceive)}
               subtext="From challans, warping and beam bills"
@@ -172,6 +181,7 @@ export default function Home() {
               onClick={() => navigate('/money?tab=collection')}
             />
             <StatTile
+              size="lg"
               label="Total Money To Pay"
               value={formatRupees(metrics.totalToPay)}
               subtext="Yarn bills not paid yet"
