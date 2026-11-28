@@ -32,6 +32,9 @@ export default function BeamEntryTab() {
     personId: '',
     beamNo: '',
     material: state.yarnQualities?.[0] || '',
+    taka: '',
+    tar: '',
+    pano: '',
     meter: '',
     rate: defaultRate,
     remarks: '',
@@ -69,6 +72,9 @@ export default function BeamEntryTab() {
       personId: r.personId,
       beamNo: r.beamNo,
       material: r.material,
+      taka: r.taka !== undefined && r.taka !== null ? String(r.taka) : '',
+      tar: r.tar !== undefined && r.tar !== null ? String(r.tar) : '',
+      pano: r.pano !== undefined && r.pano !== null ? String(r.pano) : '',
       meter: String(r.meter),
       rate: r.rate !== undefined && r.rate !== null ? String(r.rate) : defaultRate,
       remarks: r.remarks || '',
@@ -81,6 +87,9 @@ export default function BeamEntryTab() {
     return {
       ...b,
       personName: peopleMap.get(b.personId)?.name || 'Unknown',
+      taka: round2(b.taka || 0),
+      tar: round2(b.tar || 0),
+      pano: round2(b.pano || 0),
       rate,
       amount: round2(Number(b.meter || 0) * rate),
       billInfo: [warpBillMap.get(b.id), beamBillMap.get(b.id)].filter(Boolean).join(', ') || '-',
@@ -112,6 +121,7 @@ export default function BeamEntryTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state.beamEntries, period, fromDate, toDate, filterPerson, peopleMap, warpBillMap, beamBillMap]
   );
+  const historyTaka = round2(history.reduce((s, b) => s + Number(b.taka || 0), 0));
   const historyMeter = round2(history.reduce((s, b) => s + Number(b.meter || 0), 0));
   const historyAmount = round2(history.reduce((s, b) => s + Number(b.amount || 0), 0));
 
@@ -119,6 +129,9 @@ export default function BeamEntryTab() {
     { key: 'beamNo', label: 'Beam No', render: (r) => <span className="font-extrabold whitespace-nowrap">{r.beamNo}</span> },
     { key: 'personName', label: 'Person' },
     { key: 'material', label: 'Material' },
+    { key: 'taka', label: 'Taka', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatQty(r.taka || 0)}</span> },
+    { key: 'tar', label: 'Tar', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatQty(r.tar || 0)}</span> },
+    { key: 'pano', label: 'Pano', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatQty(r.pano || 0)}</span> },
     { key: 'meter', label: 'Total Meter', align: 'right', render: (r) => <span className="font-bold whitespace-nowrap">{formatQty(r.meter)} m</span> },
     { key: 'rate', label: 'Rate', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.rate)}</span> },
     { key: 'amount', label: 'Amount', align: 'right', render: (r) => <span className="font-extrabold whitespace-nowrap">{formatRupees(r.amount)}</span> },
@@ -210,6 +223,35 @@ export default function BeamEntryTab() {
               value={formatRupees(autoAmount)}
               inputClassName="text-primary"
               helper="Automatic = Meter × Rate"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Input
+              label="Taka"
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.taka}
+              onChange={(e) => setForm({ ...form, taka: e.target.value })}
+              placeholder="0"
+            />
+            <Input
+              label="Tar"
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.tar}
+              onChange={(e) => setForm({ ...form, tar: e.target.value })}
+              placeholder="0"
+            />
+            <Input
+              label="Pano"
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.pano}
+              onChange={(e) => setForm({ ...form, pano: e.target.value })}
+              placeholder="0"
             />
           </div>
           <Input
@@ -318,6 +360,8 @@ export default function BeamEntryTab() {
                   <td colSpan={4} className="px-2.5 py-2 text-right">
                     {history.length} beams • Total:
                   </td>
+                  <td className="px-2.5 py-2 text-right whitespace-nowrap">{formatQty(historyTaka)}</td>
+                  <td colSpan={2} />
                   <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatQty(historyMeter)} m</td>
                   <td />
                   <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatRupees(historyAmount)}</td>

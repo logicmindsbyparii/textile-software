@@ -76,6 +76,24 @@ export const buildReports = (state, { fromDate, toDate }) => {
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
     .map((e) => ({ ...e, karigarName: karigarName.get(e.karigarId) || 'Unknown', operator: operatorName.get(e.operatorId) || '-' }));
 
+  const beamEntryRows = (state.beamEntries || [])
+    .filter((b) => inR(b.date))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''))
+    .map((b) => {
+      const rate = round2(b.rate || 0);
+      const meter = round2(b.meter || 0);
+      return {
+        ...b,
+        personName: warpName.get(b.personId) || 'Unknown',
+        taka: round2(b.taka || 0),
+        tar: round2(b.tar || 0),
+        pano: round2(b.pano || 0),
+        meter,
+        rate,
+        amount: round2(b.amount ?? meter * rate),
+      };
+    });
+
   const groupMeters = (keyFn, labelFn) => {
     const map = new Map();
     (state.karigarEntries || []).filter((e) => inR(e.date)).forEach((e) => {
@@ -199,6 +217,9 @@ export const buildReports = (state, { fromDate, toDate }) => {
     { key: 'sareeProduction', group: 'Production', title: 'Saree Production Report', icon: Layers, subtitle: range, rows: sareeRows,
       columns: [date('date'), txt('karigarName', 'Karigar'), txt('designNo', 'Design No'), txt('quality', 'Saree Quality'), qty('pieces', 'Pieces', 'pcs'), txt('operator', 'Operator')],
       summary: [`Total: ${formatQty(sumBy(sareeRows, 'pieces'))} pcs`] },
+    { key: 'beamEntries', group: 'Production', title: 'Daily Beam Entry Report', icon: Cylinder, subtitle: range, rows: beamEntryRows,
+      columns: [date('date'), txt('beamNo', 'Beam No'), txt('personName', 'Person'), txt('material', 'Material'), qty('taka', 'Taka', ''), qty('tar', 'Tar', ''), qty('pano', 'Pano', ''), qty('meter', 'Total Meter', 'm'), money('rate', 'Rate'), money('amount', 'Amount')],
+      summary: [`Total Beams: ${beamEntryRows.length}   Total Meter: ${formatQty(sumBy(beamEntryRows, 'meter'))} m   Total Amount: ${formatRupeesPdf(sumBy(beamEntryRows, 'amount'))}`] },
     (() => { const rows = groupMeters((d) => d, (k) => formatDateDisplay(k)); return { key: 'meterDay', group: 'Production', title: 'Total Meter by Day', icon: CalendarDays, subtitle: range, rows, columns: meterCols('Date'), summary: meterSummary(rows) }; })(),
     (() => { const rows = groupMeters((d) => d.slice(0, 7), (k) => formatMonthLabel(k)); return { key: 'meterMonth', group: 'Production', title: 'Total Meter by Month', icon: CalendarDays, subtitle: range, rows, columns: meterCols('Month'), summary: meterSummary(rows) }; })(),
     (() => { const rows = groupMeters((d) => d.slice(0, 4), (k) => k); return { key: 'meterYear', group: 'Production', title: 'Total Meter by Year', icon: CalendarDays, subtitle: range, rows, columns: meterCols('Year'), summary: meterSummary(rows) }; })(),

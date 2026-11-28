@@ -10,7 +10,7 @@ export const createInitialDemoData = () => {
   };
 
   return {
-    version: 10,
+    version: 11,
     settings: {
       factoryName: 'TanaBana',
       supervisorBackdateDays: 2,
@@ -173,16 +173,16 @@ export const createInitialDemoData = () => {
       { id: 'WP-4', name: 'Ajay Vasava', mobile: '9825090904', type: 'worker', ratePerBeam: 280, status: 'Working', createdBy: 'Rameshbhai Patel', createdAt: ts(-20) },
     ],
     beamEntries: [
-      { id: 'BE-1', date: d(-5), personId: 'WP-1', beamNo: 'B-101', material: '40s Cotton', meter: 1200, rate: 0.8, amount: 960, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17) },
-      { id: 'BE-2', date: d(-5), personId: 'WP-2', beamNo: 'B-102', material: '40s Cotton', meter: 1150, rate: 0.8, amount: 920, remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17, 30) },
-      { id: 'BE-3', date: d(-3), personId: 'WP-1', beamNo: 'B-103', material: '30s Viscose', meter: 1000, rate: 0.8, amount: 800, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 17) },
-      { id: 'BE-4', date: d(-2), personId: 'WP-2', beamNo: 'B-104', material: '50s Polyester', meter: 1300, rate: 0.8, amount: 1040, remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 17) },
-      { id: 'BE-5', date: d(-1), personId: 'WP-1', beamNo: 'B-105', material: '40s Cotton', meter: 1250, rate: 0.8, amount: 1000, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17) },
-      { id: 'BE-6', date: d(0), personId: 'WP-2', beamNo: 'B-106', material: '40s Cotton', meter: 1100, rate: 0.8, amount: 880, remarks: 'Own use', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12) },
-      { id: 'BE-7', date: d(0), personId: 'WP-1', beamNo: 'B-107', material: '60s Combed Cotton', meter: 1180, rate: 0.8, amount: 944, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 13) },
-      { id: 'BE-8', date: d(-4), personId: 'WP-3', beamNo: 'B-108', material: '30s Viscose', meter: 980, rate: 0.8, amount: 784, remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 17) },
-      { id: 'BE-9', date: d(-1), personId: 'WP-4', beamNo: 'B-109', material: '50s Polyester', meter: 1220, rate: 0.8, amount: 976, remarks: '', rateSnapshot: 280, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17, 30) },
-      { id: 'BE-10', date: d(0), personId: 'WP-3', beamNo: 'B-110', material: '40s Cotton', meter: 1150, rate: 0.8, amount: 920, remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 14) },
+      { id: 'BE-1', date: d(-5), personId: 'WP-1', beamNo: 'B-101', material: '40s Cotton', taka: 12, tar: 3200, pano: 44, meter: 1200, rate: 0.8, amount: 960, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17) },
+      { id: 'BE-2', date: d(-5), personId: 'WP-2', beamNo: 'B-102', material: '40s Cotton', taka: 11, tar: 3200, pano: 44, meter: 1150, rate: 0.8, amount: 920, remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-5, 17, 30) },
+      { id: 'BE-3', date: d(-3), personId: 'WP-1', beamNo: 'B-103', material: '30s Viscose', taka: 10, tar: 2800, pano: 42, meter: 1000, rate: 0.8, amount: 800, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-3, 17) },
+      { id: 'BE-4', date: d(-2), personId: 'WP-2', beamNo: 'B-104', material: '50s Polyester', taka: 13, tar: 3600, pano: 48, meter: 1300, rate: 0.8, amount: 1040, remarks: '', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(-2, 17) },
+      { id: 'BE-5', date: d(-1), personId: 'WP-1', beamNo: 'B-105', material: '40s Cotton', taka: 12, tar: 3200, pano: 44, meter: 1250, rate: 0.8, amount: 1000, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17) },
+      { id: 'BE-6', date: d(0), personId: 'WP-2', beamNo: 'B-106', material: '40s Cotton', taka: 11, tar: 3100, pano: 44, meter: 1100, rate: 0.8, amount: 880, remarks: 'Own use', rateSnapshot: 300, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 12) },
+      { id: 'BE-7', date: d(0), personId: 'WP-1', beamNo: 'B-107', material: '60s Combed Cotton', taka: 12, tar: 3800, pano: 52, meter: 1180, rate: 0.8, amount: 944, remarks: '', rateSnapshot: 450, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 13) },
+      { id: 'BE-8', date: d(-4), personId: 'WP-3', beamNo: 'B-108', material: '30s Viscose', taka: 10, tar: 2800, pano: 42, meter: 980, rate: 0.8, amount: 784, remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(-4, 17) },
+      { id: 'BE-9', date: d(-1), personId: 'WP-4', beamNo: 'B-109', material: '50s Polyester', taka: 12, tar: 3600, pano: 48, meter: 1220, rate: 0.8, amount: 976, remarks: '', rateSnapshot: 280, createdBy: 'Sureshbhai Makwana', createdAt: ts(-1, 17, 30) },
+      { id: 'BE-10', date: d(0), personId: 'WP-3', beamNo: 'B-110', material: '40s Cotton', taka: 11, tar: 3200, pano: 44, meter: 1150, rate: 0.8, amount: 920, remarks: '', rateSnapshot: 420, createdBy: 'Sureshbhai Makwana', createdAt: ts(0, 14) },
     ],
     warpingBills: [
       { id: 'WBL-1', billNo: 'WB-0001', date: d(-1), partyId: 'PRT-4', beamIds: ['BE-1', 'BE-2'], material: '40s Cotton', rate: 0.8, preparedBy: 'Rameshbhai Patel', remarks: '', createdBy: 'Rameshbhai Patel', createdAt: ts(-1, 19) },
@@ -312,7 +312,7 @@ export const createInitialDemoData = () => {
 };
 
 export const createFreshEmptyData = (existingState) => ({
-  version: 10,
+  version: 11,
   settings: existingState?.settings || {
     factoryName: 'TanaBana',
     supervisorBackdateDays: 2,

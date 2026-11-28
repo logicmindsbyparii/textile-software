@@ -616,12 +616,29 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     if (rate < 0) return { ok: false, error: 'Rate per Meter cannot be negative.' };
     const amount = round2(meter * rate);
 
+    const parseOptionalNum = (raw, label) => {
+      const s = String(raw ?? '').trim();
+      if (s === '') return { ok: true, value: 0 };
+      const n = Number(s);
+      if (!Number.isFinite(n) || n < 0) return { ok: false, error: `${label} cannot be negative.` };
+      return { ok: true, value: round2(n) };
+    };
+    const takaCheck = parseOptionalNum(payload.taka, 'Taka');
+    if (!takaCheck.ok) return takaCheck;
+    const tarCheck = parseOptionalNum(payload.tar, 'Tar');
+    if (!tarCheck.ok) return tarCheck;
+    const panoCheck = parseOptionalNum(payload.pano, 'Pano');
+    if (!panoCheck.ok) return panoCheck;
+
     const person = (state.warpingPeople || []).find((p) => p.id === payload.personId);
     const record = {
       date: payload.date,
       personId: payload.personId,
       beamNo,
       material: payload.material,
+      taka: takaCheck.value,
+      tar: tarCheck.value,
+      pano: panoCheck.value,
       meter,
       rate,
       amount,

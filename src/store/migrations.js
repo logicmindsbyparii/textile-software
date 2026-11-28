@@ -1,7 +1,7 @@
 import { nextNumber } from '../utils/numbering';
 
 // Bump this whenever the saved data shape changes, and add a step below.
-export const CURRENT_VERSION = 10;
+export const CURRENT_VERSION = 11;
 
 const arr = (value) => (Array.isArray(value) ? value : []);
 
@@ -229,6 +229,17 @@ const migrateV9toV10 = (s) => ({
   }),
 });
 
+// v10 -> v11: Daily Beam Entry gains Taka, Tar, and Pano fields.
+const migrateV10toV11 = (s) => ({
+  ...s,
+  beamEntries: arr(s.beamEntries).map((b) => ({
+    ...b,
+    taka: Number(b.taka || 0),
+    tar: Number(b.tar || 0),
+    pano: Number(b.pano || 0),
+  })),
+});
+
 export const migrateState = (raw) => {
   if (!raw || typeof raw !== 'object') return raw;
   let s = { ...raw };
@@ -251,6 +262,7 @@ export const migrateState = (raw) => {
   if (version < 8) s = migrateV7toV8(s);
   if (version < 9) s = migrateV8toV9(s);
   if (version < 10) s = migrateV9toV10(s);
+  if (version < 11) s = migrateV10toV11(s);
 
   s.version = CURRENT_VERSION;
   return s;
