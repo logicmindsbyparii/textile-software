@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,7 +11,6 @@ import {
   Layers,
   Truck,
   Package,
-  PlusCircle,
   Ruler,
   ShoppingBag,
 } from 'lucide-react';
@@ -19,28 +18,15 @@ import { useStore } from '../store';
 import { getLongDateInfo, getTodayString } from '../utils/dateUtils';
 import { formatQty, formatRupees } from '../utils/formatters';
 import ActionTile from '../components/ActionTile';
-import Button from '../components/Button';
-import Card from '../components/Card';
 import HelpButton from '../components/HelpButton';
 import StatTile from '../components/StatTile';
-import Table from '../components/Table';
 
 export default function Home() {
-  const { state, currentUser, isAdmin, computed } = useStore();
+  const { currentUser, isAdmin, computed } = useStore();
   const navigate = useNavigate();
 
   const todayInfo = getLongDateInfo(getTodayString());
   const metrics = computed.homeMetrics;
-
-  const karigarMap = useMemo(
-    () => new Map((state.karigars || []).map((k) => [k.id, k.name])),
-    [state.karigars]
-  );
-
-  const todayRows = metrics.todayEntries.map((entry) => ({
-    ...entry,
-    karigarName: karigarMap.get(entry.karigarId) || 'Unknown',
-  }));
 
   const handleSeeStock = () => navigate('/stock?tab=taka');
 
@@ -116,7 +102,7 @@ export default function Home() {
         <StatTile
           label="Today's Total Meter"
           value={`${formatQty(metrics.todayMeter)} m`}
-          subtext={`${todayRows.length} entries today • Saree: ${formatQty(metrics.todaySareePieces)} pcs`}
+          subtext={`${metrics.todayEntries.length} entries today • Saree: ${formatQty(metrics.todaySareePieces)} pcs`}
           icon={Ruler}
           tone="primary"
         />
@@ -196,97 +182,6 @@ export default function Home() {
             />
           </>
         )}
-      </div>
-
-      {/* Today's Karigar Work Small List */}
-      <Card
-        title="Today's Karigar Work"
-        subtitle={`All entries recorded on ${todayInfo.short}`}
-        rightAction={
-          <Button
-            variant="soft"
-            icon={PlusCircle}
-            onClick={() => navigate('/karigar-work?tab=enter')}
-          >
-            Enter Meter
-          </Button>
-        }
-      >
-        <Table
-          columns={[
-            { key: 'karigarName', label: 'Karigar' },
-            { key: 'quality', label: 'Cloth Quality' },
-            {
-              key: 'meter',
-              label: 'Meter',
-              align: 'right',
-              render: (r) => <span className="font-extrabold">{formatQty(r.meter)} m</span>,
-            },
-          ]}
-          data={todayRows}
-          emptyMessage="No Karigar meter entered today yet."
-          emptyActionLabel="Add first entry"
-          onEmptyAction={() => navigate('/karigar-work?tab=enter')}
-          footerRow={
-            todayRows.length > 0 ? (
-              <tr>
-                <td colSpan={2} className="px-2.5 py-2 text-right">
-                  Total Meter Today:
-                </td>
-                <td className="px-2.5 py-2 text-right text-primary">
-                  {formatQty(metrics.todayMeter)} m
-                </td>
-              </tr>
-            ) : null
-          }
-        />
-      </Card>
-
-      {/* Cloth Stock Section (Under Home See Stock button) */}
-      <div id="home-cloth-stock">
-        <Card
-          title="Cloth Stock"
-          subtitle="Automatic stock per cloth quality (Made minus Dispatched)"
-          rightAction={
-            <Button
-              variant="secondary"
-              icon={Boxes}
-              onClick={handleSeeStock}
-            >
-              Open Stock
-            </Button>
-          }
-        >
-          {computed.clothStock.rows.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-lg font-bold text-text-main mb-3">
-                No cloth production recorded yet.
-              </p>
-              <Button icon={PlusCircle} onClick={() => navigate('/karigar-work?tab=enter')}>
-                Add first entry
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {computed.clothStock.rows.map((item) => (
-                <div
-                  key={item.quality}
-                  className="bg-bg border-2 border-border rounded-card p-3 flex flex-col gap-1.5"
-                >
-                  <div className="text-base font-extrabold text-text-main">{item.quality}</div>
-                  <div className="text-xl font-extrabold text-primary">
-                    {formatQty(item.availableMeter)} m
-                  </div>
-                  <div className="text-xs font-semibold text-text-muted">Available Stock</div>
-                  <div className="pt-1.5 mt-0.5 border-t border-border flex justify-between text-xs font-semibold text-text-muted">
-                    <span>Made: {formatQty(item.madeMeter)} m</span>
-                    <span>Sent: {formatQty(item.dispatchedMeter)} m</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
       </div>
     </div>
   );
