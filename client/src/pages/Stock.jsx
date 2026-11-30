@@ -20,7 +20,7 @@ import { exportTableToPdf } from '../utils/exportPdf';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import HelpButton from '../components/HelpButton';
-import Input from '../components/Input';
+import MonthBox from '../components/MonthBox';
 import PeriodFilter from '../components/PeriodFilter';
 import StatTile from '../components/StatTile';
 import Table from '../components/Table';
@@ -250,7 +250,7 @@ export default function Stock() {
             }
           >
             <div className="max-w-xs mb-4">
-              <Input label="Choose Month" type="month" value={dayMonth} onChange={(e) => setDayMonth(e.target.value)} />
+              <MonthBox label="Choose Month" value={dayMonth} onChange={(e) => setDayMonth(e.target.value)} />
             </div>
             <Table
               columns={dayColumns}

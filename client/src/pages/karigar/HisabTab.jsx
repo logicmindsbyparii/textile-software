@@ -23,6 +23,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import Modal from '../../components/Modal';
+import MonthBox from '../../components/MonthBox';
 import PrintHeader from '../../components/PrintHeader';
 import Select from '../../components/Select';
 import StatTile from '../../components/StatTile';
@@ -205,7 +206,7 @@ export default function HisabTab() {
                   placeholder="Select Karigar..."
                   options={(state.karigars || []).map((k) => ({ value: k.id, label: k.name }))}
                 />
-                <Input label="Choose Month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+                <MonthBox label="Choose Month" value={month} onChange={(e) => setMonth(e.target.value)} />
                 <div className="flex flex-col gap-2">
                   <Button variant="accent" icon={HandCoins} fullWidth disabled={!karigarId} onClick={() => openTx('advance')}>
                     Give Advance

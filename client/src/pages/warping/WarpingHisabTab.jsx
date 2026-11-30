@@ -24,6 +24,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import Modal from '../../components/Modal';
+import MonthBox from '../../components/MonthBox';
 import PrintHeader from '../../components/PrintHeader';
 import Select from '../../components/Select';
 import StatTile from '../../components/StatTile';
@@ -177,7 +178,7 @@ export default function WarpingHisabTab() {
               options={people.map((p) => ({ value: p.id, label: `${p.name} (${warpingTypeLabel(p.type)})` }))}
             />
             {view === 'monthly' ? (
-              <Input label="Choose Month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+              <MonthBox label="Choose Month" value={month} onChange={(e) => setMonth(e.target.value)} />
             ) : (
               <Select label="Choose Year" value={year} onChange={(e) => setYear(e.target.value)} placeholder="" options={yearOptions} />
             )}

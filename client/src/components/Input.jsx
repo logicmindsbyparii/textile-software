@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import MonthBox from './MonthBox';
 
 export default function Input({
   label,
@@ -12,6 +13,25 @@ export default function Input({
   id,
   ...rest
 }) {
+  if (rest.type === 'month') {
+    return (
+      <MonthBox
+        label={label}
+        helper={helper}
+        error={error}
+        required={required}
+        disabled={rest.disabled || readOnly}
+        value={rest.value ?? ''}
+        onChange={rest.onChange}
+        min={rest.min}
+        max={rest.max}
+        placeholder={rest.placeholder}
+        className={className}
+        id={id}
+      />
+    );
+  }
+
   const inputId = id || (label ? `inp-${label.toLowerCase().replace(/[^a-z0-9]/g, '-')}` : undefined);
 
   return (
