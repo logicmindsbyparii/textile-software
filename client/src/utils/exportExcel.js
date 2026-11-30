@@ -4,7 +4,7 @@ export const exportTableToExcel = ({
   sheetName = 'Report',
   columns = [],
   rows = [],
-  filename = 'tanabana-report.xlsx',
+  filename = 'textile-report.xlsx',
 }) => {
   const formattedRows = rows.map((row) => {
     const obj = {};

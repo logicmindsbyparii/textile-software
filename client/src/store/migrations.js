@@ -259,7 +259,7 @@ export const migrateState = (raw) => {
       s[key] = arr(s[key]);
     }
   );
-  s.settings = s.settings || { factoryName: 'TanaBana', supervisorBackdateDays: 2 };
+  s.settings = s.settings || { factoryName: 'Textile', supervisorBackdateDays: 2 };
 
   if (version < 2) s = migrateV1toV2(s);
   if (version < 3) s = migrateV2toV3(s);

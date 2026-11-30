@@ -1,4 +1,4 @@
-# TanaBana - Loom Factory Manager
+# Textile - Loom Factory Manager
 
 Simple, senior-friendly frontend-only management software for a textile loom factory owner and floor supervisor.
 

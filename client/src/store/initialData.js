@@ -12,7 +12,7 @@ export const createInitialDemoData = () => {
   return {
     version: 12,
     settings: {
-      factoryName: 'TanaBana',
+      factoryName: 'Textile',
       supervisorBackdateDays: 2,
       warpingRatePerMeter: 0.8,
       creditDays: 30,
@@ -199,7 +199,7 @@ export const createInitialDemoData = () => {
       { id: 'BRK-2', name: 'Mukesh Agarwal', mobile: '9825202020', city: 'Ahmedabad', commissionPct: 1.5, status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-60) },
     ],
     factories: [
-      { id: 'FAC-1', name: 'TanaBana Textiles', tagline: '|| Shree Ganeshay Namah ||', address: 'Plot 12, GIDC Sachin, Surat - 394230', gst: '24ABCDE1234F1Z5', pan: 'ABCDE1234F', phone: '+91 98765 43210', terms: '(1) No claim will be entertained after 7 days from the date of invoice.  (2) Goods once sold will not be taken back.\n(3) Interest @ 2.5% p.m. will be charged on delayed payments.  (4) Subject to Surat Jurisdiction only.', status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-90) },
+      { id: 'FAC-1', name: 'Textile Industries', tagline: '|| Shree Ganeshay Namah ||', address: 'Plot 12, GIDC Sachin, Surat - 394230', gst: '24ABCDE1234F1Z5', pan: 'ABCDE1234F', phone: '+91 98765 43210', terms: '(1) No claim will be entertained after 7 days from the date of invoice.  (2) Goods once sold will not be taken back.\n(3) Interest @ 2.5% p.m. will be charged on delayed payments.  (4) Subject to Surat Jurisdiction only.', status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-90) },
     ],
     deliveryChallans: [],
     challans: [
@@ -318,7 +318,7 @@ export const createInitialDemoData = () => {
 export const createFreshEmptyData = (existingState) => ({
   version: 12,
   settings: existingState?.settings || {
-    factoryName: 'TanaBana',
+    factoryName: 'Textile',
     supervisorBackdateDays: 2,
   },
   users: existingState?.users?.length

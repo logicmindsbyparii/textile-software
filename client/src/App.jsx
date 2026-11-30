@@ -95,7 +95,7 @@ function AppShell() {
             </div>
             <div className="min-w-0">
               <div className="font-display text-xl font-bold tracking-[-0.02em] text-surface leading-tight truncate">
-                TanaBana
+                Textile
               </div>
               <div className="text-xs font-medium text-white/55 truncate">
                 Loom Factory Manager
@@ -179,7 +179,7 @@ function AppShell() {
             </div>
             <div className="sm:hidden flex items-center gap-2 font-display text-base font-bold tracking-[-0.02em] text-primary truncate">
               <BrandMark className="w-5 h-5" weft="#0C4A57" warp="#9C6B17" gap="#FFFFFF" />
-              TanaBana
+              Textile
             </div>
           </div>
 

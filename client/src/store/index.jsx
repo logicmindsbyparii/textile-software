@@ -30,7 +30,7 @@ const loadInitialState = () => {
       }
     }
   } catch (err) {
-    console.error('Failed to read TanaBana store:', err);
+    console.error('Failed to read Textile store:', err);
   }
   return createInitialDemoData();
 };
@@ -139,7 +139,7 @@ export const StoreProvider = ({ children }) => {
         !Array.isArray(parsed.karigarEntries) ||
         !Array.isArray(parsed.orders)
       ) {
-        return { ok: false, error: 'This file is not a valid TanaBana backup file.' };
+        return { ok: false, error: 'This file is not a valid Textile backup file.' };
       }
       setState(migrateState(parsed));
       showToast('Saved successfully');

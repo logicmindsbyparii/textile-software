@@ -17,7 +17,7 @@ const drawBrandHeader = (doc, title, subtitle) => {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(20);
   doc.setFont('helvetica', 'bold');
-  doc.text('TanaBana - Loom Factory Manager', 36, 34);
+  doc.text('Textile - Loom Factory Manager', 36, 34);
 
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
@@ -41,7 +41,7 @@ export const exportTableToPdf = ({
   columns = [],
   rows = [],
   summaryLines = [],
-  filename = 'tanabana-report.pdf',
+  filename = 'textile-report.pdf',
 }) => {
   const doc = new jsPDF('p', 'pt', 'a4');
   drawBrandHeader(doc, title, subtitle);

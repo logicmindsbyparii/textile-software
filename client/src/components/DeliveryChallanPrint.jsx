@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { DC_ROWS_PER_GROUP, buildDcPages, formatDcDate, formatDcMeter } from '../utils/deliveryChallan';
 
 // Print-only Delivery Challan, laid out like the factory's printed challan:
@@ -7,7 +8,7 @@ import { DC_ROWS_PER_GROUP, buildDcPages, formatDcDate, formatDcMeter } from '..
 // Render while `challan` is set (page content gets `no-print`); onDone fires after printing.
 const STYLES = `
 @page { size: A4 portrait; margin: 10mm; }
-@media print { html, body { margin: 0 !important; padding: 0 !important; height: auto !important; } main { padding: 0 !important; margin: 0 !important; } }
+@media print { html, body { margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; background: #fff !important; } #root { display: none !important; } }
 .dc-print { font-family: 'Courier New', Courier, monospace; color: #000; font-size: 10.5pt; line-height: 1.35; }
 .dc-page { page-break-after: always; break-after: page; padding: 2mm 1mm; }
 .dc-page:last-child { page-break-after: auto; break-after: auto; }
@@ -54,7 +55,7 @@ export default function DeliveryChallanPrint({ challan, factory, onDone }) {
   const f = factory || {};
   const addressLines = String(challan.partyAddress || '').split(/\r?\n/).filter(Boolean);
 
-  return (
+  const sheet = (
     <div className="print-only dc-print">
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
       {pages.map((page, pageIndex) => (
@@ -195,4 +196,6 @@ export default function DeliveryChallanPrint({ challan, factory, onDone }) {
       ))}
     </div>
   );
+  // Rendered straight into <body> (outside the app) so it always starts at the top of the page
+  return typeof document === 'undefined' ? sheet : createPortal(sheet, document.body);
 }

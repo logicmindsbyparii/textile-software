@@ -83,7 +83,7 @@ export default function Login() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-card bg-loom weave text-surface shadow-card ring-1 ring-loom-deep mb-4">
             <BrandMark className="w-9 h-9" />
           </div>
-          <h1 className="text-3xl sm:text-[34px] sm:leading-[40px] font-bold text-text-main">TanaBana</h1>
+          <h1 className="text-3xl sm:text-[34px] sm:leading-[40px] font-bold text-text-main">Textile</h1>
           <p className="text-sm font-semibold text-accent mt-0.5">Loom Factory Manager</p>
           <p className="text-base font-medium text-text-muted mt-3">
             Tap your name and enter your 4-digit PIN to open

@@ -6,7 +6,7 @@ export default function PrintHeader({ title, subtitle }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-primary">
-            TanaBana - Loom Factory Manager
+            Textile - Loom Factory Manager
           </h1>
           {title && <p className="text-xl font-bold text-text-main mt-1">{title}</p>}
           {subtitle && <p className="text-sm font-medium text-text-muted mt-0.5">{subtitle}</p>}
