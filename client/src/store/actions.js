@@ -4,6 +4,8 @@ import { normalizeGst } from '../utils/gst';
 import { calculateChallanGst, calculateChallanItemsSummary } from '../utils/gst';
 import { selectOrderDelivered, selectPartyDetails } from './selectors';
 import { nextNumber, sameText } from '../utils/numbering';
+import { calcDcTotals, nextDcNumber, normalizeDcPieces } from '../utils/deliveryChallan';
+import { calcRoundOff } from '../utils/taxInvoice';
 
 const makeId = (prefix) => `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
 
@@ -1014,6 +1016,180 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     return { ok: true };
   };
 
+  // ---------- FACTORIES (company details for Delivery Challan) ----------
+  const saveFactory = (payload) => {
+    if (!isAdmin) return { ok: false, error: 'Only Admin can add or edit factories.' };
+    const name = String(payload.name || '').trim();
+    if (!name) return { ok: false, error: 'Please write the Factory / Company Name.' };
+    const dup = (state.factories || []).find((f) => f.id !== payload.id && sameText(f.name, name));
+    if (dup) return { ok: false, error: `Factory "${name}" already exists.` };
+    const record = {
+      name,
+      tagline: String(payload.tagline || '').trim(),
+      address: String(payload.address || '').trim(),
+      gst: normalizeGst(payload.gst),
+      pan: String(payload.pan || '').trim().toUpperCase(),
+      phone: String(payload.phone || '').trim(),
+      terms: String(payload.terms || '').trim(),
+      status: payload.status === 'Inactive' ? 'Inactive' : 'Active',
+    };
+    const now = new Date().toISOString();
+    if (payload.id) {
+      if (!(state.factories || []).some((f) => f.id === payload.id)) return { ok: false, error: 'Factory not found.' };
+      setState((prev) => ({
+        ...prev,
+        factories: (prev.factories || []).map((f) => (f.id === payload.id ? { ...f, ...record, updatedBy: actorName, updatedAt: now } : f)),
+      }));
+      showToast('Saved successfully');
+      return { ok: true, id: payload.id };
+    }
+    const factory = { id: makeId('FAC'), ...record, createdBy: actorName, createdAt: now };
+    setState((prev) => ({ ...prev, factories: [...(prev.factories || []), factory] }));
+    showToast('Saved successfully');
+    return { ok: true, id: factory.id };
+  };
+
+  const deleteFactory = (id) => {
+    if (!isAdmin) return { ok: false, error: 'Only Admin can remove factories.' };
+    const used = (state.deliveryChallans || []).filter((c) => c.factoryId === id).length;
+    if (used > 0) {
+      return { ok: false, error: `Cannot remove: this factory has ${used} Delivery Challan(s). Mark it Inactive instead.` };
+    }
+    setState((prev) => ({ ...prev, factories: (prev.factories || []).filter((f) => f.id !== id) }));
+    showToast('Saved successfully');
+    return { ok: true };
+  };
+
+  // ---------- DELIVERY CHALLANS (separate from Challan Bills above) ----------
+  const saveDeliveryChallan = (payload) => {
+    if (!isAdmin) return { ok: false, error: 'Only Admin can make delivery challans.' };
+    const factory = (state.factories || []).find((f) => f.id === payload.factoryId);
+    if (!factory) return { ok: false, error: 'Please select the Factory first.' };
+    if (!payload.date) return { ok: false, error: 'Please pick the Challan Date.' };
+
+    const existing = payload.id ? (state.deliveryChallans || []).find((c) => c.id === payload.id) : null;
+    if (payload.id && !existing) return { ok: false, error: 'Delivery Challan not found.' };
+    if (existing && existing.factoryId !== factory.id) return { ok: false, error: 'This challan belongs to another factory.' };
+
+    const challanNo = String(payload.challanNo || '').trim() || nextDcNumber(state.deliveryChallans, factory.id);
+    const dup = (state.deliveryChallans || []).find(
+      (c) => c.factoryId === factory.id && c.id !== payload.id && sameText(c.challanNo, challanNo)
+    );
+    if (dup) {
+      return { ok: false, error: `Challan No ${challanNo} is already used for ${factory.name} on ${formatDateDisplay(dup.date)}.` };
+    }
+
+    // A Challan Bill is made automatically, so the party must be a saved party
+    const party = (state.parties || []).find((p) => p.id === payload.partyId);
+    if (!party) return { ok: false, error: 'Please choose the Party from the saved party list.' };
+    const partyName = String(payload.partyName || '').trim() || party.name;
+    const quality = String(payload.quality || '').trim();
+    if (!quality) return { ok: false, error: 'Please choose the Quality.' };
+    const rawRate = String(payload.rate ?? '').trim();
+    if (rawRate === '') return { ok: false, error: 'Please enter Rate per meter (needed for the Challan Bill).' };
+    const rate = round2(rawRate);
+    if (!Number.isFinite(Number(rawRate)) || rate < 0) return { ok: false, error: 'Rate cannot be negative.' };
+    const gstType = ['none', 'cgst_sgst', 'igst'].includes(payload.gstType) ? payload.gstType : 'none';
+    const gstRate = gstType === 'none' ? 0 : round2(payload.gstRate || 0);
+    if (gstRate < 0 || gstRate > 100) return { ok: false, error: 'GST Rate must be between 0% and 100%.' };
+
+    for (const [i, p] of (payload.pieces || []).entries()) {
+      const raw = String(p?.meter ?? '').trim();
+      if (raw === '') continue;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0) return { ok: false, error: `SrNo ${i + 1}: meter must be a positive number.` };
+    }
+    const pieces = normalizeDcPieces(payload.pieces);
+    if (pieces.length === 0) return { ok: false, error: 'Please add at least one Meter entry.' };
+    const totals = calcDcTotals(pieces);
+    const broker = (state.brokers || []).find((b) => b.id === payload.brokerId);
+
+    const record = {
+      factoryId: factory.id,
+      challanNo,
+      date: payload.date,
+      partyId: party.id,
+      partyName,
+      partyAddress: String(payload.partyAddress || '').trim(),
+      partyGst: normalizeGst(payload.partyGst),
+      partyState: String(payload.partyState || '').trim(),
+      partyStateCode: String(payload.partyStateCode || '').trim(),
+      partyPan: String(payload.partyPan || '').trim().toUpperCase(),
+      hsnCode: String(payload.hsnCode || '').trim(),
+      brokerId: broker ? broker.id : '',
+      brokerName: broker ? broker.name : String(payload.brokerName || '').trim(),
+      quality,
+      pieces,
+      totalPieces: totals.totalPieces,
+      totalMeters: totals.totalMeters,
+      rate,
+      gstType,
+      gstRate,
+      orderNo: String(payload.orderNo || '').trim(),
+      orderDate: payload.orderDate || '',
+      lrNo: String(payload.lrNo || '').trim(),
+      lrDate: payload.lrDate || '',
+      vehicleNo: String(payload.vehicleNo || '').trim().toUpperCase(),
+      destination: String(payload.destination || '').trim(),
+      transportName: String(payload.transportName || '').trim(),
+      remarks: String(payload.remarks || '').trim(),
+    };
+    const now = new Date().toISOString();
+    const dcId = existing ? existing.id : makeId('DC');
+
+    // ---- Linked Challan Bill: made / updated through the normal Challan Bill save ----
+    const existingBill = existing?.challanBillId ? (state.challans || []).find((c) => c.id === existing.challanBillId) : null;
+    const billRes = saveChallan({
+      id: existingBill ? existingBill.id : null,
+      date: record.date,
+      partyId: party.id,
+      orderId: existingBill?.orderId || '',
+      brokerId: record.brokerId,
+      items: [{ kind: 'cloth', quality, designNo: '', qty: totals.totalMeters, rate }],
+      gstType,
+      gstRate,
+      transportName: record.transportName,
+      vehicleNo: record.vehicleNo,
+      lrNo: record.lrNo,
+      status: existingBill?.status || 'Issued',
+      remarks: existingBill?.remarks || `From Delivery Challan ${challanNo} (${factory.name})`,
+    });
+    if (!billRes.ok) return { ok: false, error: `Challan Bill: ${billRes.error}` };
+    const billGrand = calculateChallanGst({ basicAmount: round2(totals.totalMeters * rate), gstType, gstRate }).grandTotal;
+    const roundOff = calcRoundOff(billGrand);
+
+    setState((prev) => {
+      const dcRecord = { ...record, challanBillId: billRes.id };
+      const deliveryChallans = existing
+        ? (prev.deliveryChallans || []).map((c) => (c.id === dcId ? { ...c, ...dcRecord, updatedBy: actorName, updatedAt: now } : c))
+        : [{ id: dcId, ...dcRecord, createdBy: actorName, createdAt: now }, ...(prev.deliveryChallans || [])];
+      return {
+        ...prev,
+        deliveryChallans,
+        challans: (prev.challans || []).map((c) =>
+          c.id === billRes.id ? { ...c, deliveryChallanId: dcId, factoryId: factory.id, roundOff } : c
+        ),
+      };
+    });
+    showToast(`Saved successfully. Delivery Challan No ${challanNo} • Challan Bill ${billRes.challanNo} ready`);
+    return { ok: true, id: dcId, challanNo, billId: billRes.id, billNo: billRes.challanNo };
+  };
+
+  // Removing a Delivery Challan also removes the Challan Bill made from it
+  const deleteDeliveryChallan = (id) => {
+    if (!isAdmin) return { ok: false, error: 'Only Admin can remove delivery challans.' };
+    const dc = (state.deliveryChallans || []).find((c) => c.id === id);
+    setState((prev) =>
+      syncOrderStatuses({
+        ...prev,
+        deliveryChallans: (prev.deliveryChallans || []).filter((c) => c.id !== id),
+        challans: (prev.challans || []).filter((c) => !(c.deliveryChallanId === id || (dc?.challanBillId && c.id === dc.challanBillId))),
+      })
+    );
+    showToast('Saved successfully');
+    return { ok: true };
+  };
+
   // ---------- BROKERS ----------
   const saveBroker = (payload) => {
     if (!isAdmin) return { ok: false, error: 'Only Admin can add or edit brokers.' };
@@ -1246,6 +1422,10 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     saveOrder,
     saveChallan,
     deleteChallan,
+    saveFactory,
+    deleteFactory,
+    saveDeliveryChallan,
+    deleteDeliveryChallan,
     saveBroker,
     saveExpense,
     payBrokerCommission,

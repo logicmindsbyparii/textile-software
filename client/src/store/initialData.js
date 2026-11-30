@@ -10,7 +10,7 @@ export const createInitialDemoData = () => {
   };
 
   return {
-    version: 11,
+    version: 12,
     settings: {
       factoryName: 'TanaBana',
       supervisorBackdateDays: 2,
@@ -198,6 +198,10 @@ export const createInitialDemoData = () => {
       { id: 'BRK-1', name: 'Kantibhai Shah', mobile: '9825101010', city: 'Surat', commissionPct: 1, status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-60) },
       { id: 'BRK-2', name: 'Mukesh Agarwal', mobile: '9825202020', city: 'Ahmedabad', commissionPct: 1.5, status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-60) },
     ],
+    factories: [
+      { id: 'FAC-1', name: 'TanaBana Textiles', tagline: '|| Shree Ganeshay Namah ||', address: 'Plot 12, GIDC Sachin, Surat - 394230', gst: '24ABCDE1234F1Z5', pan: 'ABCDE1234F', phone: '+91 98765 43210', terms: '(1) No claim will be entertained after 7 days from the date of invoice.  (2) Goods once sold will not be taken back.\n(3) Interest @ 2.5% p.m. will be charged on delayed payments.  (4) Subject to Surat Jurisdiction only.', status: 'Active', createdBy: 'Rameshbhai Patel', createdAt: ts(-90) },
+    ],
+    deliveryChallans: [],
     challans: [
       { id: 'CHL-1', challanNo: 'CH-0001', date: d(-40), partyId: 'PRT-5', orderId: '', brokerId: 'BRK-2', commissionPct: 1.5, items: [{ kind: 'cloth', quality: 'Plain Grey 44"', designNo: '', qty: 500, rate: 46 }], transportName: 'Shree Ram Transport', vehicleNo: 'GJ05AB1234', lrNo: 'LR-7781', issuedBy: 'Rameshbhai Patel', status: 'Delivered', remarks: 'Old lot', createdBy: 'Rameshbhai Patel', createdAt: ts(-40, 16) },
       { id: 'CHL-2', challanNo: 'CH-0002', date: d(-3), partyId: 'PRT-4', orderId: 'ORD-3', brokerId: 'BRK-1', commissionPct: 1, items: [{ kind: 'cloth', quality: 'Roto Shirting', designNo: '', qty: 450, rate: 65 }], transportName: 'Patel Roadways', vehicleNo: 'GJ05CD5678', lrNo: 'LR-8120', issuedBy: 'Rameshbhai Patel', status: 'Delivered', remarks: '', createdBy: 'Rameshbhai Patel', createdAt: ts(-3, 16) },
@@ -312,7 +316,7 @@ export const createInitialDemoData = () => {
 };
 
 export const createFreshEmptyData = (existingState) => ({
-  version: 11,
+  version: 12,
   settings: existingState?.settings || {
     factoryName: 'TanaBana',
     supervisorBackdateDays: 2,
@@ -347,4 +351,7 @@ export const createFreshEmptyData = (existingState) => ({
   challans: [],
   receipts: [],
   expenses: [],
+  // Factories are company master details, so a fresh start keeps them
+  factories: existingState?.factories || [],
+  deliveryChallans: [],
 });

@@ -4,7 +4,7 @@ import { useStore } from '../../store';
 import { formatDateDisplay, getTodayString, isDateInFilter } from '../../utils/dateUtils';
 import { formatQty, formatRupees, formatRupeesPdf, round2 } from '../../utils/formatters';
 import { nextNumber } from '../../utils/numbering';
-import { exportBillPdf } from '../../utils/exportPdf';
+import { exportBillPdf, exportTaxInvoicePdf } from '../../utils/exportPdf';
 import {
   CHALLAN_GST_RATES,
   CHALLAN_GST_TYPES,
@@ -19,6 +19,7 @@ import DateBox from '../../components/DateBox';
 import Input from '../../components/Input';
 import PeriodFilter from '../../components/PeriodFilter';
 import PrintSheet from '../../components/PrintSheet';
+import TaxInvoicePrint from '../../components/TaxInvoicePrint';
 import RowActionsMenu from '../../components/RowActionsMenu';
 import Select from '../../components/Select';
 import Table from '../../components/Table';
@@ -57,6 +58,14 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
   const [filterParty, setFilterParty] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [sheet, setSheet] = useState(null);
+  // Bills made from a Delivery Challan print as a Tax Invoice
+  const [invoice, setInvoice] = useState(null);
+  const dcMap = useMemo(() => new Map((state.deliveryChallans || []).map((d) => [d.id, d])), [state.deliveryChallans]);
+  const linkedInvoice = (c) => {
+    const dc = c.deliveryChallanId ? dcMap.get(c.deliveryChallanId) : null;
+    if (!dc) return null;
+    return { bill: c, dc, factory: (state.factories || []).find((f) => f.id === dc.factoryId) };
+  };
 
   // Mark Delivered on an order opens this form pre-filled
   useEffect(() => {
@@ -216,9 +225,19 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
 
   const printChallan = (c) => {
     onPrintingChange?.(true);
+    const inv = linkedInvoice(c);
+    if (inv) {
+      setInvoice(inv);
+      return;
+    }
     setSheet({ title: 'Delivery Challan', subtitle: `Challan No: ${c.challanNo}`, details: details(c, true), itemHead, itemRows: itemRows(c, true) });
   };
   const downloadChallanPdf = (c) => {
+    const inv = linkedInvoice(c);
+    if (inv) {
+      exportTaxInvoicePdf({ ...inv, filename: `Tax-Invoice-${c.challanNo}.pdf` });
+      return;
+    }
     exportBillPdf({
       title: 'Delivery Challan',
       subtitle: `Challan No: ${c.challanNo}`,
@@ -230,6 +249,7 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
   };
   const donePrinting = useCallback(() => {
     setSheet(null);
+    setInvoice(null);
     onPrintingChange?.(false);
   }, [onPrintingChange]);
 
@@ -238,7 +258,8 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
   return (
     <>
       <PrintSheet sheet={sheet} onDone={donePrinting} />
-      <div className={`space-y-4 ${sheet ? 'no-print' : ''}`}>
+      <TaxInvoicePrint bill={invoice?.bill} dc={invoice?.dc} factory={invoice?.factory} onDone={donePrinting} />
+      <div className={`space-y-4 ${sheet || invoice ? 'no-print' : ''}`}>
         {isAdmin && (
           <Card
             title={form.id ? `Edit Challan ${form.challanNo}` : 'New Challan'}
@@ -535,7 +556,18 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
             </div>
             <Table
               columns={[
-                { key: 'challanNo', label: 'Challan No', render: (r) => <span className="font-extrabold whitespace-nowrap">{r.challanNo}</span> },
+                {
+                  key: 'challanNo',
+                  label: 'Challan No',
+                  render: (r) => (
+                    <div className="whitespace-nowrap">
+                      <span className="font-extrabold">{r.challanNo}</span>
+                      {r.deliveryChallanId && dcMap.get(r.deliveryChallanId) && (
+                        <div className="text-xs font-bold text-text-muted">From Delivery Challan {dcMap.get(r.deliveryChallanId).challanNo}</div>
+                      )}
+                    </div>
+                  ),
+                },
                 { key: 'date', label: 'Date', render: (r) => <span className="whitespace-nowrap">{formatDateDisplay(r.date)}</span> },
                 { key: 'partyName', label: 'Party', render: (r) => <span className="inline-block min-w-[120px]">{r.partyName}</span> },
                 { key: 'items', label: 'Items', render: (r) => <div className="space-y-0.5">{(r.items || []).map((it, i) => <div key={i}>{itemText(it)}</div>)}</div> },
@@ -562,7 +594,8 @@ export default function ChallanTab({ prefillOrder, onPrefillUsed, onPrintingChan
                       items={[
                         { label: 'Print', icon: Printer, onClick: () => printChallan(r) },
                         { label: 'PDF', icon: FileDown, onClick: () => downloadChallanPdf(r) },
-                        isAdmin && { label: 'Edit', icon: Edit3, onClick: () => edit(r) },
+                        // Bills made from a Delivery Challan are edited there, so both stay the same
+                        isAdmin && !(r.deliveryChallanId && dcMap.get(r.deliveryChallanId)) && { label: 'Edit', icon: Edit3, onClick: () => edit(r) },
                         isAdmin && { label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => setDeleteTarget(r) },
                       ]}
                     />

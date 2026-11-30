@@ -527,8 +527,10 @@ export const challanTotals = (challan) => {
     sgstAmount: gst.sgstAmount,
     igstAmount: gst.igstAmount,
     totalGst: gst.totalGst,
-    grandTotal: gst.grandTotal,
-    amount: gst.grandTotal,
+    // roundOff is only saved on bills made from a Delivery Challan (Tax Invoice); others stay unrounded
+    roundOff: round2(challan?.roundOff || 0),
+    grandTotal: round2(gst.grandTotal + Number(challan?.roundOff || 0)),
+    amount: round2(gst.grandTotal + Number(challan?.roundOff || 0)),
   };
 };
 

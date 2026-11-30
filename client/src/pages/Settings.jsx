@@ -1,7 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
+  Building2,
   Download,
+  Edit3,
   KeyRound,
   RotateCcw,
   Save,
@@ -18,6 +20,7 @@ import HelpButton from '../components/HelpButton';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
 import RowActionsMenu from '../components/RowActionsMenu';
+import Select from '../components/Select';
 import Table from '../components/Table';
 
 export default function Settings() {
@@ -44,6 +47,28 @@ export default function Settings() {
   const [backdateDays, setBackdateDays] = useState(
     String(state.settings?.supervisorBackdateDays ?? 2)
   );
+
+  // Factories (company details printed on Delivery Challan)
+  const emptyFactory = { id: null, name: '', tagline: '', address: '', gst: '', pan: '', phone: '', terms: '', status: 'Active' };
+  const [factoryModalOpen, setFactoryModalOpen] = useState(false);
+  const [factoryForm, setFactoryForm] = useState(emptyFactory);
+  const [factoryError, setFactoryError] = useState('');
+  const [deleteFactoryTarget, setDeleteFactoryTarget] = useState(null);
+  const openFactoryModal = (f) => {
+    setFactoryError('');
+    setFactoryForm(f ? { ...emptyFactory, ...f } : emptyFactory);
+    setFactoryModalOpen(true);
+  };
+  const handleSaveFactory = (e) => {
+    e.preventDefault();
+    setFactoryError('');
+    const res = actions.saveFactory(factoryForm);
+    if (!res.ok) {
+      setFactoryError(res.error);
+      return;
+    }
+    setFactoryModalOpen(false);
+  };
 
   // Confirmations
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
@@ -198,6 +223,63 @@ export default function Settings() {
             },
           ]}
           data={state.users || []}
+        />
+      </Card>
+
+      {/* Factories */}
+      <Card
+        title="Factories"
+        subtitle="Company details printed on Delivery Challan (name, address, GST, PAN)"
+        rightAction={
+          <Button size="sm" icon={Building2} onClick={() => openFactoryModal(null)}>
+            Add Factory
+          </Button>
+        }
+      >
+        <Table
+          columns={[
+            { key: 'name', label: 'Factory / Company', render: (r) => <span className="font-bold">{r.name}</span> },
+            { key: 'address', label: 'Address', render: (r) => r.address || '-' },
+            { key: 'gst', label: 'GST No', render: (r) => <span className="whitespace-nowrap">{r.gst || '-'}</span> },
+            { key: 'pan', label: 'PAN No', render: (r) => <span className="whitespace-nowrap">{r.pan || '-'}</span> },
+            {
+              key: 'challans',
+              label: 'Delivery Challans',
+              align: 'right',
+              render: (r) => (state.deliveryChallans || []).filter((c) => c.factoryId === r.id).length,
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              render: (r) => (
+                <span
+                  className={`inline-block px-3 py-1 rounded text-sm font-extrabold border ${
+                    r.status === 'Inactive' ? 'border-border text-text-muted bg-bg' : 'border-primary text-primary bg-primary-light'
+                  }`}
+                >
+                  {r.status === 'Inactive' ? 'Inactive' : 'Active'}
+                </span>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'Actions',
+              align: 'center',
+              render: (r) => (
+                <RowActionsMenu
+                  ariaLabel={`Actions for factory ${r.name}`}
+                  items={[
+                    { label: 'Edit', icon: Edit3, onClick: () => openFactoryModal(r) },
+                    { label: 'Remove', icon: Trash2, tone: 'danger', onClick: () => setDeleteFactoryTarget(r) },
+                  ]}
+                />
+              ),
+            },
+          ]}
+          data={state.factories || []}
+          emptyMessage="No factory added yet. Add one to start making Delivery Challans."
+          emptyActionLabel="Add first factory"
+          onEmptyAction={() => openFactoryModal(null)}
         />
       </Card>
 
@@ -356,6 +438,108 @@ export default function Settings() {
           </div>
         </form>
       </Modal>
+
+      {/* Add / Edit Factory Modal */}
+      <Modal
+        isOpen={factoryModalOpen}
+        onClose={() => setFactoryModalOpen(false)}
+        title={factoryForm.id ? 'Edit Factory' : 'Add Factory'}
+        subtitle="These details print at the top of the Delivery Challan"
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={handleSaveFactory} className="space-y-4">
+          <Input
+            label="Factory / Company Name"
+            required
+            value={factoryForm.name}
+            onChange={(e) => setFactoryForm({ ...factoryForm, name: e.target.value })}
+            placeholder="Example: Dream Tex"
+          />
+          <Input
+            label="Top Line (optional)"
+            value={factoryForm.tagline}
+            onChange={(e) => setFactoryForm({ ...factoryForm, tagline: e.target.value })}
+            placeholder="Example: || Shree Ganeshay Namah ||"
+            helper="Printed in small text above the company name"
+          />
+          <Input
+            label="Address"
+            value={factoryForm.address}
+            onChange={(e) => setFactoryForm({ ...factoryForm, address: e.target.value })}
+            placeholder="Example: Plot 12, GIDC Sachin, Surat - 394230"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="GST No"
+              value={factoryForm.gst}
+              onChange={(e) => setFactoryForm({ ...factoryForm, gst: e.target.value.toUpperCase() })}
+              placeholder="24ABCDE1234F1Z5"
+            />
+            <Input
+              label="PAN No"
+              value={factoryForm.pan}
+              onChange={(e) => setFactoryForm({ ...factoryForm, pan: e.target.value.toUpperCase() })}
+              placeholder="ABCDE1234F"
+            />
+          </div>
+          <Input
+            label="Phones"
+            value={factoryForm.phone}
+            onChange={(e) => setFactoryForm({ ...factoryForm, phone: e.target.value })}
+            placeholder="Example: +91 98765 43210"
+            helper="Printed on the Tax Invoice (Challan Bill)"
+          />
+          <div className="flex flex-col gap-1">
+            <label htmlFor="factory-terms" className="text-xs sm:text-sm font-semibold text-text-main">
+              Bill Terms
+            </label>
+            <textarea
+              id="factory-terms"
+              rows={3}
+              value={factoryForm.terms}
+              onChange={(e) => setFactoryForm({ ...factoryForm, terms: e.target.value })}
+              placeholder={'(1) No claim will be entertained after 7 days from the date of invoice.\n(2) Goods once sold will not be taken back.\n(3) Subject to Surat Jurisdiction only.'}
+              className="w-full min-h-[70px] px-3 py-1.5 rounded border text-sm font-medium text-text-main placeholder:text-text-muted/70 bg-surface border-border shadow-xs hover:border-border-strong"
+            />
+            <p className="text-xs font-medium text-text-muted">Printed under TERMS on the Tax Invoice. Leave blank to hide.</p>
+          </div>
+          <Select
+            label="Status"
+            value={factoryForm.status}
+            onChange={(e) => setFactoryForm({ ...factoryForm, status: e.target.value })}
+            placeholder=""
+            options={['Active', 'Inactive']}
+            helper="Inactive factories are hidden when making a new Delivery Challan"
+          />
+          {factoryError && (
+            <div className="p-3 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <span>{factoryError}</span>
+            </div>
+          )}
+          <div className="flex justify-end gap-3 pt-2">
+            <Button variant="secondary" icon={X} onClick={() => setFactoryModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" icon={Save}>
+              Save Factory
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Confirm Delete Factory */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteFactoryTarget)}
+        onClose={() => setDeleteFactoryTarget(null)}
+        title="Remove Factory?"
+        message={`Are you sure you want to remove ${deleteFactoryTarget?.name || 'this factory'}?`}
+        onConfirm={() => {
+          if (!deleteFactoryTarget) return;
+          const res = actions.deleteFactory(deleteFactoryTarget.id);
+          if (res && !res.ok) showToast(res.error, 'danger');
+        }}
+      />
 
       {/* Confirm Clear Demo Data */}
       <ConfirmDialog

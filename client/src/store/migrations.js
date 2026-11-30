@@ -1,7 +1,7 @@
 import { nextNumber } from '../utils/numbering';
 
 // Bump this whenever the saved data shape changes, and add a step below.
-export const CURRENT_VERSION = 11;
+export const CURRENT_VERSION = 12;
 
 const arr = (value) => (Array.isArray(value) ? value : []);
 
@@ -240,6 +240,14 @@ const migrateV10toV11 = (s) => ({
   })),
 });
 
+// v11 -> v12: Factories (company details) and a separate Delivery Challan module.
+// Existing Challan Bills (state.challans) are not touched.
+const migrateV11toV12 = (s) => ({
+  ...s,
+  factories: arr(s.factories),
+  deliveryChallans: arr(s.deliveryChallans),
+});
+
 export const migrateState = (raw) => {
   if (!raw || typeof raw !== 'object') return raw;
   let s = { ...raw };
@@ -263,6 +271,7 @@ export const migrateState = (raw) => {
   if (version < 9) s = migrateV8toV9(s);
   if (version < 10) s = migrateV9toV10(s);
   if (version < 11) s = migrateV10toV11(s);
+  if (version < 12) s = migrateV11toV12(s);
 
   s.version = CURRENT_VERSION;
   return s;

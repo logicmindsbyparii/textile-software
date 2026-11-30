@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { ClipboardList, Plus, Truck } from 'lucide-react';
+import { ClipboardList, PackageCheck, Plus, Truck } from 'lucide-react';
 import { useStore } from '../store';
 import Button from '../components/Button';
 import HelpButton from '../components/HelpButton';
 import Tabs from '../components/Tabs';
 import ChallanTab from './orders/ChallanTab';
+import DeliveryChallanTab from './orders/DeliveryChallanTab';
 import OrdersTab from './orders/OrdersTab';
 
 const HELP = {
@@ -21,12 +22,19 @@ const HELP = {
     '3. Link an order to update its delivered quantity. Editing or removing a challan corrects stock.',
     '4. Use Print or PDF to give the challan with the goods.',
   ],
+  delivery: [
+    '1. Delivery Challan is separate from the Challan Bill. It does not change stock, orders or money.',
+    '2. Choose the Factory first. Each factory has its own challan numbers and list.',
+    '3. Type each taka meter and press Enter. SrNo, Total Pcs and Total Meters are automatic.',
+    '4. Print or PDF gives the Delivery Challan with company details and 5 SrNo / Meter columns.',
+    '5. Add or edit factory name, address, GST and PAN in Settings > Factories.',
+  ],
 };
 
 export default function Orders() {
   const { state, isAdmin } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
-  const readTab = (t) => (t === 'challan' ? 'challan' : 'orders');
+  const readTab = (t) => (t === 'challan' || t === 'delivery' ? t : 'orders');
   const [activeTab, setActiveTab] = useState(readTab(searchParams.get('tab')));
   const [prefillOrder, setPrefillOrder] = useState(null);
   const [openNewSignal, setOpenNewSignal] = useState(0);
@@ -36,7 +44,7 @@ export default function Orders() {
 
   useEffect(() => {
     const t = searchParams.get('tab');
-    if (t === 'orders' || t === 'challan') setActiveTab(t);
+    if (t === 'orders' || t === 'challan' || t === 'delivery') setActiveTab(t);
     if (searchParams.get('new') === '1' && isAdmin) {
       setActiveTab('orders');
       setOpenNewSignal((n) => n + 1);
@@ -74,6 +82,7 @@ export default function Orders() {
           tabs={[
             { id: 'orders', label: 'Orders', icon: ClipboardList, badge: (state.orders || []).length },
             { id: 'challan', label: 'Challan', icon: Truck, badge: (state.challans || []).length },
+            { id: 'delivery', label: 'Delivery Challan', icon: PackageCheck, badge: (state.deliveryChallans || []).length },
           ]}
           activeTab={activeTab}
           onChange={switchTab}
@@ -92,6 +101,7 @@ export default function Orders() {
       {activeTab === 'challan' && (
         <ChallanTab prefillOrder={prefillOrder} onPrefillUsed={() => setPrefillOrder(null)} onPrintingChange={setPrinting} />
       )}
+      {activeTab === 'delivery' && <DeliveryChallanTab onPrintingChange={setPrinting} />}
     </div>
   );
 }
