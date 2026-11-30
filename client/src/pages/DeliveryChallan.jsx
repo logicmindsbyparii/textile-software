@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Building2, Edit3, FileDown, FileText, Layers, Plus, Printer, Receipt, Ruler, Save, Settings as SettingsIcon, Shirt, Trash2, X } from 'lucide-react';
-import { useStore } from '../../store';
-import { formatDateDisplay, getTodayString, isDateInFilter } from '../../utils/dateUtils';
-import { formatQty, formatRupees, round2 } from '../../utils/formatters';
-import { CHALLAN_GST_RATES, CHALLAN_GST_TYPES, calculateChallanGst, calculateChallanItemsSummary } from '../../utils/gst';
+import { useStore } from '../store';
+import { formatDateDisplay, getTodayString, isDateInFilter } from '../utils/dateUtils';
+import { formatQty, formatRupees, round2 } from '../utils/formatters';
+import { CHALLAN_GST_RATES, CHALLAN_GST_TYPES, calculateChallanGst, calculateChallanItemsSummary } from '../utils/gst';
 import {
   DC_GROUPS_PER_PAGE,
   DC_PIECES_PER_PAGE,
@@ -12,20 +12,29 @@ import {
   calcDcTotals,
   formatDcMeter,
   nextDcNumber,
-} from '../../utils/deliveryChallan';
-import { calcRoundOff, infoFromGst } from '../../utils/taxInvoice';
-import { exportDeliveryChallanPdf, exportTaxInvoicePdf } from '../../utils/exportPdf';
-import Button from '../../components/Button';
-import Card from '../../components/Card';
-import ConfirmDialog from '../../components/ConfirmDialog';
-import DateBox from '../../components/DateBox';
-import DeliveryChallanPrint from '../../components/DeliveryChallanPrint';
-import Input from '../../components/Input';
-import PeriodFilter from '../../components/PeriodFilter';
-import RowActionsMenu from '../../components/RowActionsMenu';
-import Select from '../../components/Select';
-import Table from '../../components/Table';
-import TaxInvoicePrint from '../../components/TaxInvoicePrint';
+} from '../utils/deliveryChallan';
+import { calcRoundOff, infoFromGst } from '../utils/taxInvoice';
+import { exportDeliveryChallanPdf, exportTaxInvoicePdf } from '../utils/exportPdf';
+import Button from '../components/Button';
+import Card from '../components/Card';
+import ConfirmDialog from '../components/ConfirmDialog';
+import DateBox from '../components/DateBox';
+import DeliveryChallanPrint from '../components/DeliveryChallanPrint';
+import HelpButton from '../components/HelpButton';
+import Input from '../components/Input';
+import PeriodFilter from '../components/PeriodFilter';
+import RowActionsMenu from '../components/RowActionsMenu';
+import Select from '../components/Select';
+import Table from '../components/Table';
+import TaxInvoicePrint from '../components/TaxInvoicePrint';
+
+const HELP = [
+  '1. Choose the Factory first. Each factory has its own challan numbers and history.',
+  '2. Then choose 1. Cloth or 2. Saree. Cloth: type each taka meter and press Enter. Saree: add Design No, Saree Quality, Pieces and Rate rows.',
+  '3. Saving a Delivery Challan also creates its linked Challan Bill (Tax Invoice) with GST and updates cloth/saree stock.',
+  '4. Print or download PDF for both Delivery Challan (with 5 SrNo / Meter columns) and Tax Invoice.',
+  '5. Add or edit factory name, address, GST and PAN in Settings > Factories.',
+];
 
 // Selected factory is remembered per browser (convenience only)
 const FACTORY_KEY = 'tanabana_dc_factory';
@@ -211,7 +220,7 @@ function MeterGrid({ meters, onChange }) {
   );
 }
 
-export default function DeliveryChallanTab({ onPrintingChange }) {
+export default function DeliveryChallan() {
   const { state, currentUser, isAdmin, actions, selectors } = useStore();
   const navigate = useNavigate();
   const factories = useMemo(() => state.factories || [], [state.factories]);
@@ -398,13 +407,11 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
 
   const factoryOf = (c) => factories.find((f) => f.id === c.factoryId);
   const startPrint = (job) => {
-    onPrintingChange?.(true);
     setPrintJob(job);
   };
   const donePrinting = useCallback(() => {
     setPrintJob(null);
-    onPrintingChange?.(false);
-  }, [onPrintingChange]);
+  }, []);
   const safeName = String(factory?.name || 'Factory').replace(/[^A-Za-z0-9]+/g, '-');
   const downloadDcPdf = (c) =>
     exportDeliveryChallanPdf({ challan: c, factory: factoryOf(c), filename: `Delivery-Challan-${safeName}-${c.challanNo}.pdf` });
@@ -430,6 +437,18 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
         onDone={donePrinting}
       />
       <div className={`space-y-4 ${printJob ? 'no-print' : ''}`}>
+        <div className="no-print flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-text-main">Delivery Challan</h1>
+            <p className="text-sm font-medium text-text-muted mt-0.5">
+              {isAdmin
+                ? 'Factory-wise cloth & saree delivery challans, GST challan bills and Tax Invoice printing'
+                : 'View factory-wise cloth & saree delivery challans'}
+            </p>
+          </div>
+          <HelpButton title="Delivery Challan Help" lines={HELP} />
+        </div>
+
         {/* Factory selection comes first */}
         <Card title="Select Factory" subtitle="Delivery Challans are saved and numbered separately for each factory">
           {factories.length === 0 ? (

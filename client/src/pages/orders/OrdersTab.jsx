@@ -14,7 +14,6 @@ import {
   Ruler,
   Save,
   Trash2,
-  Truck,
   X,
 } from 'lucide-react';
 import { useStore } from '../../store';
@@ -30,9 +29,9 @@ import Modal from '../../components/Modal';
 import Select from '../../components/Select';
 import { BigSwitch } from '../../components/PeriodFilter';
 
-const EDITABLE_STATUSES = ['Pending', 'In Production', 'Ready', 'Cancelled'];
+const EDITABLE_STATUSES = ['Pending', 'In Production', 'Ready', 'Delivered', 'Cancelled'];
 
-export default function OrdersTab({ openNewSignal, onMakeChallan }) {
+export default function OrdersTab({ openNewSignal }) {
   const { state, isAdmin, actions, selectors, showToast } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState(searchParams.get('filter') || 'all');
@@ -291,7 +290,12 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
                   {isAdmin && (
                     <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
                       {order.status !== 'Delivered' && order.status !== 'Cancelled' && (
-                        <Button size="sm" variant="success" icon={Truck} onClick={() => onMakeChallan(order)}>
+                        <Button
+                          size="sm"
+                          variant="success"
+                          icon={CheckCircle2}
+                          onClick={() => actions.saveOrder({ ...order, status: 'Delivered' })}
+                        >
                           Mark Delivered
                         </Button>
                       )}
@@ -436,11 +440,10 @@ export default function OrdersTab({ openNewSignal, onMakeChallan }) {
             />
             <Select
               label="Status"
-              value={orderForm.status === 'Delivered' ? 'Delivered' : orderForm.status}
+              value={orderForm.status}
               onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value })}
               placeholder=""
-              options={orderForm.status === 'Delivered' ? ['Delivered', ...EDITABLE_STATUSES] : EDITABLE_STATUSES}
-              helper="Delivered is set automatically by challans"
+              options={EDITABLE_STATUSES}
             />
             <Input label="Remarks" value={orderForm.remarks} onChange={(e) => setOrderForm({ ...orderForm, remarks: e.target.value })} placeholder="Optional note..." />
           </div>

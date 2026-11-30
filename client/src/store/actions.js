@@ -790,13 +790,13 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
   };
 
   // After any challan change: order status follows delivered quantity (from challans)
-  const syncOrderStatuses = (next) => ({
+  const syncOrderStatuses = (next, revertedOrderIds = new Set()) => ({
     ...next,
     orders: (next.orders || []).map((o) => {
       if (o.status === 'Cancelled') return o;
       const delivered = selectOrderDelivered(next, o);
       if (delivered >= Number(o.requiredMeter || 0) && delivered > 0) return o.status === 'Delivered' ? o : { ...o, status: 'Delivered' };
-      if (o.status === 'Delivered') return { ...o, status: 'Pending' };
+      if (o.status === 'Delivered' && (revertedOrderIds.has(o.id) || delivered > 0)) return { ...o, status: 'Pending' };
       return o;
     }),
   });
@@ -857,8 +857,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     const advance = round2(payload.advance || 0);
     if (advance < 0) return { ok: false, error: 'Advance cannot be negative.' };
 
-    // "Delivered" is set automatically by challans
-    const status = ['Pending', 'In Production', 'Ready', 'Cancelled'].includes(payload.status) ? payload.status : 'Pending';
+    const status = ['Pending', 'In Production', 'Ready', 'Delivered', 'Cancelled'].includes(payload.status) ? payload.status : 'Pending';
     const now = new Date().toISOString();
     const record = {
       partyId: payload.partyId,
@@ -878,15 +877,12 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     if (payload.id) {
       const existing = (state.orders || []).find((o) => o.id === payload.id);
       if (!existing) return { ok: false, error: 'Order not found.' };
-      const keepStatus = existing.status === 'Delivered' && payload.status === 'Delivered' ? 'Delivered' : status;
-      const order = { ...existing, ...record, status: keepStatus, updatedBy: actorName, updatedAt: now };
-      setState((prev) =>
-        syncOrderStatuses({
-          ...prev,
-          orders: (prev.orders || []).map((o) => (o.id === payload.id ? order : o)),
-          receipts: syncAdvanceReceipt(prev.receipts, order, now),
-        })
-      );
+      const order = { ...existing, ...record, updatedBy: actorName, updatedAt: now };
+      setState((prev) => ({
+        ...prev,
+        orders: (prev.orders || []).map((o) => (o.id === payload.id ? order : o)),
+        receipts: syncAdvanceReceipt(prev.receipts, order, now),
+      }));
       showToast('Saved successfully');
       return { ok: true };
     }
@@ -1011,7 +1007,11 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
 
   const deleteChallan = (id) => {
     if (!isAdmin) return { ok: false, error: 'Only Admin can remove challans.' };
-    setState((prev) => syncOrderStatuses({ ...prev, challans: (prev.challans || []).filter((c) => c.id !== id) }));
+    setState((prev) => {
+      const removed = (prev.challans || []).find((c) => c.id === id);
+      const reverted = new Set(removed?.orderId ? [removed.orderId] : []);
+      return syncOrderStatuses({ ...prev, challans: (prev.challans || []).filter((c) => c.id !== id) }, reverted);
+    });
     showToast('Saved successfully');
     return { ok: true };
   };
@@ -1215,13 +1215,18 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
   const deleteDeliveryChallan = (id) => {
     if (!isAdmin) return { ok: false, error: 'Only Admin can remove delivery challans.' };
     const dc = (state.deliveryChallans || []).find((c) => c.id === id);
-    setState((prev) =>
-      syncOrderStatuses({
-        ...prev,
-        deliveryChallans: (prev.deliveryChallans || []).filter((c) => c.id !== id),
-        challans: (prev.challans || []).filter((c) => !(c.deliveryChallanId === id || (dc?.challanBillId && c.id === dc.challanBillId))),
-      })
-    );
+    setState((prev) => {
+      const isRemovedBill = (c) => c.deliveryChallanId === id || (dc?.challanBillId && c.id === dc.challanBillId);
+      const reverted = new Set((prev.challans || []).filter((c) => isRemovedBill(c) && c.orderId).map((c) => c.orderId));
+      return syncOrderStatuses(
+        {
+          ...prev,
+          deliveryChallans: (prev.deliveryChallans || []).filter((c) => c.id !== id),
+          challans: (prev.challans || []).filter((c) => !isRemovedBill(c)),
+        },
+        reverted
+      );
+    });
     showToast('Saved successfully');
     return { ok: true };
   };

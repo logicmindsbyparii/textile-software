@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Package,
+  PackageCheck,
   Ruler,
   Settings as SettingsIcon,
   Shield,
@@ -29,6 +30,7 @@ import Home from './pages/Home';
 import Yarn from './pages/Yarn';
 import KarigarWork from './pages/KarigarWork';
 import Orders from './pages/Orders';
+import DeliveryChallan from './pages/DeliveryChallan';
 import Parties from './pages/Parties';
 import Qualities from './pages/Qualities';
 import Reports from './pages/Reports';
@@ -44,6 +46,7 @@ const ADMIN_MENU = [
   { label: 'Warping', path: '/warping', icon: Cylinder },
   { label: 'Stock', path: '/stock', icon: Boxes },
   { label: 'Orders', path: '/orders', icon: ClipboardList },
+  { label: 'Delivery Challan', path: '/delivery-challan', icon: PackageCheck },
   { label: 'Money', path: '/money', icon: IndianRupee },
   { label: 'Parties', path: '/parties', icon: Building2 },
   { label: 'Qualities', path: '/qualities', icon: Tags },
@@ -58,6 +61,7 @@ const SUPERVISOR_MENU = [
   { label: 'Warping', path: '/warping', icon: Cylinder },
   { label: 'Stock', path: '/stock', icon: Boxes },
   { label: 'Orders', path: '/orders', icon: ClipboardList },
+  { label: 'Delivery Challan', path: '/delivery-challan', icon: PackageCheck },
 ];
 
 function AppShell() {
@@ -207,6 +211,7 @@ function AppShell() {
             <Route path="/warping" element={<Warping />} />
             <Route path="/stock" element={<Stock />} />
             <Route path="/orders" element={<Orders />} />
+            <Route path="/delivery-challan" element={<DeliveryChallan />} />
 
             {/* Admin Only Routes */}
             <Route path="/money" element={isAdmin ? <Money /> : <Navigate to="/" replace />} />

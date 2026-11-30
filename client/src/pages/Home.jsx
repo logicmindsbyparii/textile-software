@@ -9,8 +9,8 @@ import {
   Clock,
   Cylinder,
   Layers,
-  Truck,
   Package,
+  PackageCheck,
   Ruler,
   ShoppingBag,
 } from 'lucide-react';
@@ -77,10 +77,10 @@ export default function Home() {
         />
         {isAdmin && (
           <ActionTile
-            label="Make Challan"
-            subtext="Send cloth or sarees"
-            icon={Truck}
-            onClick={() => navigate('/orders?tab=challan')}
+            label="Delivery Challan"
+            subtext="Make delivery challan & bill"
+            icon={PackageCheck}
+            onClick={() => navigate('/delivery-challan')}
           />
         )}
         <ActionTile
