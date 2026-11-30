@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
 import { createFreshEmptyData, createInitialDemoData } from './initialData';
 import { createStoreActions } from './actions';
 import * as selectors from './selectors';
@@ -53,8 +54,6 @@ export const StoreProvider = ({ children }) => {
     const user = loadActiveUser(loadInitialState().users);
     return user ? user.id : null;
   });
-  const [toast, setToast] = useState(null);
-  const toastTimerRef = useRef(null);
 
   const currentUser = useMemo(
     () => (state.users || []).find((u) => u.id === currentUserId) || null,
@@ -84,16 +83,28 @@ export const StoreProvider = ({ children }) => {
   }, [currentUserId]);
 
   const showToast = (message, type = 'success') => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ message, type });
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 4000);
+    if (!message) return;
+    if (type === 'danger' || type === 'error') {
+      toast.error(message);
+      return;
+    }
+    if (type === 'warning') {
+      toast(message, {
+        style: { borderColor: '#C77700', color: '#1B2430' },
+      });
+      return;
+    }
+    if (type === 'info') {
+      toast(message, {
+        style: { borderColor: '#2B6CB0', color: '#1B2430' },
+      });
+      return;
+    }
+    toast.success(message);
   };
 
   const clearToast = () => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast(null);
+    toast.dismiss();
   };
 
   const login = (userId, pin) => {
@@ -169,7 +180,6 @@ export const StoreProvider = ({ children }) => {
         state,
         currentUser,
         isAdmin,
-        toast,
         showToast,
         clearToast,
         login,
