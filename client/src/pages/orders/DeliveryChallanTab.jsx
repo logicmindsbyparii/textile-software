@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Building2, Edit3, FileDown, FileText, Printer, Receipt, Save, Settings as SettingsIcon, Trash2, X } from 'lucide-react';
+import { AlertCircle, Building2, Edit3, FileDown, FileText, Layers, Plus, Printer, Receipt, Ruler, Save, Settings as SettingsIcon, Shirt, Trash2, X } from 'lucide-react';
 import { useStore } from '../../store';
 import { formatDateDisplay, getTodayString, isDateInFilter } from '../../utils/dateUtils';
 import { formatQty, formatRupees, round2 } from '../../utils/formatters';
-import { CHALLAN_GST_RATES, CHALLAN_GST_TYPES, calculateChallanGst } from '../../utils/gst';
+import { CHALLAN_GST_RATES, CHALLAN_GST_TYPES, calculateChallanGst, calculateChallanItemsSummary } from '../../utils/gst';
 import {
   DC_GROUPS_PER_PAGE,
   DC_PIECES_PER_PAGE,
@@ -43,6 +43,8 @@ const writeSavedFactory = (id) => {
     // ignore
   }
 };
+
+const emptySareeItem = (quality = '') => ({ designNo: '', quality, qty: '', rate: '' });
 
 const textareaClass =
   'w-full min-h-[60px] px-3 py-1.5 rounded border text-sm font-medium text-text-main placeholder:text-text-muted/70 bg-surface border-border shadow-xs hover:border-border-strong';
@@ -221,6 +223,8 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
     return (state.factories || []).some((f) => f.id === saved) ? saved : '';
   });
   const factory = factories.find((f) => f.id === factoryId) || null;
+  // Step 2 after the factory: what is being sent — 'cloth' (meters) or 'saree' (pieces). Empty until chosen.
+  const [itemType, setItemType] = useState('');
   const factoryChallans = useMemo(
     () => (state.deliveryChallans || []).filter((c) => c.factoryId === factoryId),
     [state.deliveryChallans, factoryId]
@@ -247,6 +251,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
     quality: '',
     meters: [],
     rate: '',
+    sareeItems: [emptySareeItem(state.sareeQualities?.[0] || '')],
     gstType: last?.gstType || 'cgst_sgst',
     gstRate: last ? String(last.gstRate ?? 5) : '5',
     orderNo: '',
@@ -268,6 +273,17 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
   const [printJob, setPrintJob] = useState(null); // { type: 'dc' | 'bill', dc, bill }
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const setSareeItem = (i, patch) =>
+    setForm((f) => ({ ...f, sareeItems: f.sareeItems.map((it, j) => (j === i ? { ...it, ...patch } : it)) }));
+  const designList = useMemo(
+    () => Array.from(new Set((state.sareeEntries || []).map((e) => e.designNo).filter(Boolean))),
+    [state.sareeEntries]
+  );
+
+  const chooseType = (t) => {
+    setItemType(t);
+    setError('');
+  };
 
   const chooseFactory = (id) => {
     setFactoryId(id);
@@ -276,10 +292,15 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
     setForm(emptyForm(latestOf(id)));
   };
 
-  const totals = calcDcTotals(form.meters.map((meter) => ({ meter })));
+  const isSaree = itemType === 'saree';
+  const clothTotals = calcDcTotals(form.meters.map((meter) => ({ meter })));
+  const sareeSummary = calculateChallanItemsSummary(
+    form.sareeItems.map((it) => ({ kind: 'saree', qty: Number(it.qty || 0), rate: Number(it.rate || 0) }))
+  );
+  const totals = isSaree ? { totalPieces: sareeSummary.totalPieces, totalMeters: 0 } : clothTotals;
   const nextNo = nextDcNumber(state.deliveryChallans, factoryId);
   const gstCalc = calculateChallanGst({
-    basicAmount: round2(totals.totalMeters * Number(form.rate || 0)),
+    basicAmount: isSaree ? sareeSummary.basicAmount : round2(clothTotals.totalMeters * Number(form.rate || 0)),
     gstType: form.gstType,
     gstRate: form.gstRate,
   });
@@ -312,7 +333,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
   const handleSave = (e) => {
     e.preventDefault();
     setError('');
-    const res = actions.saveDeliveryChallan({ ...form, factoryId, pieces: form.meters.map((meter) => ({ meter })) });
+    const res = actions.saveDeliveryChallan({ ...form, factoryId, itemType, pieces: form.meters.map((meter) => ({ meter })) });
     if (!res.ok) {
       setError(res.error);
       return;
@@ -322,6 +343,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
 
   const edit = (c) => {
     setError('');
+    setItemType(c.itemType === 'saree' ? 'saree' : 'cloth');
     setForm({
       ...emptyForm(c),
       id: c.id,
@@ -338,6 +360,9 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
       quality: c.quality || '',
       meters: (c.pieces || []).map((p) => formatDcMeter(p.meter)),
       rate: c.rate !== undefined && c.rate !== null ? String(c.rate) : '',
+      sareeItems: (c.sareeItems || []).length
+        ? c.sareeItems.map((it) => ({ designNo: it.designNo, quality: it.quality, qty: String(it.qty), rate: String(it.rate ?? '') }))
+        : [emptySareeItem(state.sareeQualities?.[0] || '')],
       gstType: c.gstType || 'cgst_sgst',
       gstRate: String(c.gstRate ?? 5),
       orderNo: c.orderNo || '',
@@ -355,6 +380,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
   const history = useMemo(() => {
     const q = partySearch.trim().toLowerCase();
     return factoryChallans
+      .filter((c) => (c.itemType === 'saree' ? 'saree' : 'cloth') === itemType)
       .filter((c) => isDateInFilter(c.date, period, fromDate, toDate))
       .filter((c) => !q || String(c.partyName || '').toLowerCase().includes(q))
       .map((c) => ({ ...c, bill: c.challanBillId ? billMap.get(c.challanBillId) : null }))
@@ -364,7 +390,8 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
           Number(b.challanNo) - Number(a.challanNo) ||
           (b.createdAt || '').localeCompare(a.createdAt || '')
       );
-  }, [factoryChallans, billMap, period, fromDate, toDate, partySearch]);
+  }, [factoryChallans, billMap, itemType, period, fromDate, toDate, partySearch]);
+  const typeCount = (t) => factoryChallans.filter((c) => (c.itemType === 'saree' ? 'saree' : 'cloth') === t).length;
   const historyPcs = history.reduce((s, c) => s + Number(c.totalPieces || 0), 0);
   const historyMeters = round2(history.reduce((s, c) => s + Number(c.totalMeters || 0), 0));
   const historyAmount = round2(history.reduce((s, c) => s + Number(c.bill?.grandTotal || 0), 0));
@@ -386,6 +413,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
 
   const activeFactories = factories.filter((f) => f.status !== 'Inactive' || f.id === factoryId);
   const qualityOptions = Array.from(new Set([...(state.clothQualities || []), ...(form.quality ? [form.quality] : [])]));
+  const sareeQualityOptions = (current) => Array.from(new Set([...(state.sareeQualities || []), ...(current ? [current] : [])]));
   const gstPresetValue = CHALLAN_GST_RATES.includes(Number(form.gstRate)) ? String(Number(form.gstRate)) : 'custom';
 
   return (
@@ -447,9 +475,53 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
           )}
         </Card>
 
-        {factory && isAdmin && (
+        {/* Step 2: Cloth or Saree */}
+        {factory && (
+          <Card title="Select Challan Type" subtitle="What are you sending? Choose one to open the Delivery Challan">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { id: 'cloth', no: 1, label: 'Cloth', sub: 'Taka meters • SrNo / Meter grid', icon: Ruler },
+                { id: 'saree', no: 2, label: 'Saree', sub: 'Design No • Quality • Pieces', icon: Shirt },
+              ].map((t) => {
+                const active = itemType === t.id;
+                const locked = Boolean(form.id) && !active;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    disabled={locked}
+                    onClick={() => chooseType(t.id)}
+                    aria-pressed={active}
+                    className={`flex items-center gap-3 p-3 rounded-card border text-left transition-colors ${
+                      active ? 'border-primary bg-primary-light' : 'border-border bg-surface hover:border-border-strong'
+                    } ${locked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                  >
+                    <span
+                      className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-extrabold ${
+                        active ? 'bg-primary text-surface' : 'bg-bg text-primary border border-border'
+                      }`}
+                    >
+                      {t.no}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="flex items-center gap-1.5 font-extrabold text-text-main">
+                        <t.icon className="w-4 h-4 text-primary" />
+                        {t.label}
+                      </span>
+                      <span className="block text-xs font-semibold text-text-muted">{t.sub}</span>
+                    </span>
+                    <span className="text-xs font-extrabold text-text-muted bg-bg border border-border rounded px-2 py-0.5">{typeCount(t.id)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {form.id && <p className="text-xs font-semibold text-text-muted mt-2">Type cannot be changed while editing.</p>}
+          </Card>
+        )}
+
+        {factory && itemType && isAdmin && (
           <Card
-            title={form.id ? `Edit Delivery Challan ${form.challanNo}` : 'New Delivery Challan'}
+            title={form.id ? `Edit ${isSaree ? 'Saree' : 'Cloth'} Delivery Challan ${form.challanNo}` : `New Delivery Challan — ${isSaree ? 'Saree' : 'Cloth'}`}
             subtitle={
               form.id
                 ? `${factory.name} • The linked Challan Bill updates when you save`
@@ -532,6 +604,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {!isSaree && (
                 <Select
                   label="Quality"
                   required
@@ -541,6 +614,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                   options={qualityOptions}
                   helper="Taka stock of this quality reduces through the Challan Bill"
                 />
+                )}
                 <Select
                   label="Broker"
                   value={form.brokerId}
@@ -552,7 +626,100 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                 />
               </div>
 
-              {/* Meter entries — same layout as the printed challan */}
+              {isSaree ? (
+              <div className="p-3 rounded-card border border-border bg-bg space-y-2">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-text-main">
+                    <Layers className="w-4 h-4 text-primary" />
+                    <span>Saree Items</span>
+                  </div>
+                  <span className="bg-surface border border-border rounded px-2.5 py-1 text-sm font-extrabold">
+                    Total Pcs : <span className="text-primary">{formatQty(totals.totalPieces)}</span>
+                  </span>
+                </div>
+                {form.sareeItems.map((it, i) => (
+                  <div key={i} className="p-2.5 rounded border border-border bg-surface">
+                    <div className="grid grid-cols-2 lg:grid-cols-6 gap-2.5 items-start">
+                      <div className="hidden lg:flex flex-col gap-1">
+                        <span className="text-xs sm:text-sm font-semibold text-text-main">SrNo</span>
+                        <span className="min-h-[36px] flex items-center text-sm font-extrabold text-text-muted">{i + 1}</span>
+                      </div>
+                      <Input
+                        label="Design No"
+                        required
+                        id={`dc-design-${i}`}
+                        list="dc-saree-designs"
+                        value={it.designNo}
+                        onChange={(e) => setSareeItem(i, { designNo: e.target.value })}
+                        placeholder="D-501"
+                      />
+                      <Select
+                        label="Saree Quality"
+                        required
+                        id={`dc-squality-${i}`}
+                        value={it.quality}
+                        onChange={(e) => setSareeItem(i, { quality: e.target.value })}
+                        placeholder="Choose..."
+                        options={sareeQualityOptions(it.quality)}
+                      />
+                      <Input
+                        label="Pieces"
+                        required
+                        id={`dc-sqty-${i}`}
+                        type="number"
+                        step="1"
+                        min="0"
+                        value={it.qty}
+                        onChange={(e) => setSareeItem(i, { qty: e.target.value })}
+                        placeholder="0"
+                      />
+                      <Input
+                        label="Rate / piece (₹)"
+                        required
+                        id={`dc-srate-${i}`}
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={it.rate}
+                        onChange={(e) => setSareeItem(i, { rate: e.target.value })}
+                        placeholder="0"
+                        helper={formatRupees(Number(it.qty || 0) * Number(it.rate || 0))}
+                      />
+                      <div className="flex lg:pt-6">
+                        {form.sareeItems.length > 1 && (
+                          <Button
+                            size="sm"
+                            variant="outlineDanger"
+                            icon={Trash2}
+                            className="w-full min-h-[36px]"
+                            onClick={() => setForm((f) => ({ ...f, sareeItems: f.sareeItems.filter((_, j) => j !== i) }))}
+                          >
+                            Remove row
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <datalist id="dc-saree-designs">
+                  {designList.map((d) => (
+                    <option key={d} value={d} />
+                  ))}
+                </datalist>
+                <Button
+                  size="sm"
+                  variant="soft"
+                  icon={Plus}
+                  onClick={() => setForm((f) => ({ ...f, sareeItems: [...f.sareeItems, emptySareeItem(state.sareeQualities?.[0] || '')] }))}
+                >
+                  Add another item
+                </Button>
+                {(state.sareeQualities || []).length === 0 && (
+                  <p className="text-xs font-semibold text-danger">No Saree Quality added yet. Add one in the Qualities page first.</p>
+                )}
+              </div>
+              ) : (
+              /* Meter entries — same layout as the printed challan */
               <div className="p-3 rounded-card border border-border bg-bg space-y-2">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
@@ -572,6 +739,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                 </div>
                 <MeterGrid meters={form.meters} onChange={(meters) => set({ meters })} />
               </div>
+              )}
 
               {/* Linked Challan Bill (Tax Invoice) */}
               <div className="p-3 rounded-card border border-border bg-bg space-y-3">
@@ -579,7 +747,8 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                   <Receipt className="w-4 h-4" />
                   <span>Challan Bill (Tax Invoice) — made automatically on save</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div className={`grid grid-cols-1 gap-3 ${isSaree ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
+                  {!isSaree && (
                   <Input
                     label="Rate per Meter (₹)"
                     required
@@ -590,6 +759,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                     onChange={(e) => set({ rate: e.target.value })}
                     placeholder="0"
                   />
+                  )}
                   <Select
                     label="GST Type"
                     value={form.gstType}
@@ -677,9 +847,9 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
           </Card>
         )}
 
-        {factory && (
+        {factory && itemType && (
           <Card
-            title="Delivery Challan History"
+            title={`${isSaree ? 'Saree' : 'Cloth'} Delivery Challan History`}
             subtitle={`${factory.name} • ${isAdmin ? 'Print challan or bill, edit or remove' : 'All delivery challans (view only)'}`}
           >
             <div className="space-y-3">
@@ -698,9 +868,25 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                   { key: 'challanNo', label: 'Challan No', render: (r) => <span className="font-extrabold whitespace-nowrap">{r.challanNo}</span> },
                   { key: 'date', label: 'Date', render: (r) => <span className="whitespace-nowrap">{formatDateDisplay(r.date)}</span> },
                   { key: 'partyName', label: 'Party', render: (r) => <span className="inline-block min-w-[120px]">{r.partyName}</span> },
-                  { key: 'quality', label: 'Quality' },
-                  { key: 'totalPieces', label: 'Pcs', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatQty(r.totalPieces)}</span> },
-                  { key: 'totalMeters', label: 'Meters', align: 'right', render: (r) => <span className="font-bold whitespace-nowrap">{formatDcMeter(r.totalMeters)} m</span> },
+                  isSaree
+                    ? {
+                        key: 'sareeItems',
+                        label: 'Design / Quality',
+                        render: (r) => (
+                          <div className="space-y-0.5">
+                            {(r.sareeItems || []).map((it, i) => (
+                              <div key={i} className="whitespace-nowrap">
+                                {it.designNo} • {it.quality}: {formatQty(it.qty)} pcs
+                              </div>
+                            ))}
+                          </div>
+                        ),
+                      }
+                    : { key: 'quality', label: 'Quality' },
+                  { key: 'totalPieces', label: 'Pcs', align: 'right', render: (r) => <span className={`whitespace-nowrap ${isSaree ? 'font-bold' : ''}`}>{formatQty(r.totalPieces)}</span> },
+                  ...(isSaree
+                    ? []
+                    : [{ key: 'totalMeters', label: 'Meters', align: 'right', render: (r) => <span className="font-bold whitespace-nowrap">{formatDcMeter(r.totalMeters)} m</span> }]),
                   {
                     key: 'bill',
                     label: 'Challan Bill',
@@ -751,7 +937,7 @@ export default function DeliveryChallanTab({ onPrintingChange }) {
                         {history.length} challans • Total:
                       </td>
                       <td className="px-2.5 py-2 text-right whitespace-nowrap">{formatQty(historyPcs)}</td>
-                      <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatDcMeter(historyMeters)} m</td>
+                      {!isSaree && <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatDcMeter(historyMeters)} m</td>}
                       <td />
                       {isAdmin && <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatRupees(historyAmount)}</td>}
                       <td />

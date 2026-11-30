@@ -36,6 +36,12 @@ const STYLES = `
 .dc-sign-right { text-align: right; }
 .dc-sign-space { height: 14mm; }
 .dc-page-no { font-size: 8.5pt; text-align: right; }
+.dc-saree { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.dc-saree th, .dc-saree td { padding: 0.6mm 2mm; }
+.dc-saree th { font-weight: 700; }
+.dc-tr { text-align: right; }
+.dc-tl { text-align: left; }
+.dc-up { text-transform: uppercase; }
 `;
 
 export default function DeliveryChallanPrint({ challan, factory, onDone }) {
@@ -51,7 +57,9 @@ export default function DeliveryChallanPrint({ challan, factory, onDone }) {
   }, [challan, onDone]);
 
   if (!challan) return null;
-  const pages = buildDcPages(challan.pieces);
+  const isSaree = challan.itemType === 'saree';
+  // Cloth: 60 meters per page in 5 groups. Saree: one item table (long lists flow onto the next page).
+  const pages = isSaree ? [{ groups: [] }] : buildDcPages(challan.pieces);
   const f = factory || {};
   const addressLines = String(challan.partyAddress || '').split(/\r?\n/).filter(Boolean);
 
@@ -107,17 +115,77 @@ export default function DeliveryChallanPrint({ challan, factory, onDone }) {
           </div>
 
           <div className="dc-dash" />
-          <div className="dc-row">
-            <div>
-              Quality :&nbsp;&nbsp;<span className="dc-b">{String(challan.quality || '').toUpperCase()}</span>
+          {isSaree ? (
+            <div className="dc-row">
+              <div>
+                Item :&nbsp;&nbsp;<span className="dc-b">SAREE</span>
+              </div>
+              <div>
+                Total Pcs :&nbsp;&nbsp;<span className="dc-b">{challan.totalPieces}</span>
+              </div>
             </div>
-            <div>
-              Total Pcs :&nbsp;&nbsp;<span className="dc-b">{challan.totalPieces}</span>
-              &nbsp;&nbsp;&nbsp;&nbsp;Meters :&nbsp;&nbsp;<span className="dc-b">{formatDcMeter(challan.totalMeters)}</span>
+          ) : (
+            <div className="dc-row">
+              <div>
+                Quality :&nbsp;&nbsp;<span className="dc-b">{String(challan.quality || '').toUpperCase()}</span>
+              </div>
+              <div>
+                Total Pcs :&nbsp;&nbsp;<span className="dc-b">{challan.totalPieces}</span>
+                &nbsp;&nbsp;&nbsp;&nbsp;Meters :&nbsp;&nbsp;<span className="dc-b">{formatDcMeter(challan.totalMeters)}</span>
+              </div>
             </div>
-          </div>
+          )}
           <div className="dc-dash" />
 
+          {isSaree ? (
+            <table className="dc-saree">
+              <colgroup>
+                <col style={{ width: '10%' }} />
+                <col style={{ width: '25%' }} />
+                <col style={{ width: '45%' }} />
+                <col style={{ width: '20%' }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th className="dc-tr">SrNo</th>
+                  <th className="dc-tl">Design No</th>
+                  <th className="dc-tl">Quality</th>
+                  <th className="dc-tr">Pcs</th>
+                </tr>
+                <tr>
+                  <td colSpan={4} style={{ padding: 0 }}>
+                    <div className="dc-dash" />
+                  </td>
+                </tr>
+              </thead>
+              <tbody>
+                {(challan.sareeItems || []).map((it, i) => (
+                  <tr key={i}>
+                    <td className="dc-tr">{i + 1}</td>
+                    <td className="dc-tl dc-up">{it.designNo}</td>
+                    <td className="dc-tl dc-up">{it.quality}</td>
+                    <td className="dc-tr">{it.qty}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={4} style={{ padding: 0 }}>
+                    <div className="dc-dash" />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="dc-tl dc-b" colSpan={3}>Total</td>
+                  <td className="dc-tr dc-b">{challan.totalPieces}</td>
+                </tr>
+                <tr>
+                  <td colSpan={4} style={{ padding: 0 }}>
+                    <div className="dc-dash" />
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          ) : (
           <table className="dc-grid">
             <colgroup>
               {page.groups.map((_, g) => (
@@ -178,6 +246,7 @@ export default function DeliveryChallanPrint({ challan, factory, onDone }) {
               </tr>
             </tfoot>
           </table>
+          )}
 
           <div className="dc-sign">
             <div>Received with Goods condition ____________</div>

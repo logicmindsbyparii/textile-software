@@ -61,3 +61,20 @@ export const amountInWords = (amount) => {
 // 72657.81 -> "72,657.81" (Indian grouping, always 2 decimals)
 export const formatInvoiceMoney = (value) =>
   new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(round2(value));
+
+// Invoice lines for a bill made from a Delivery Challan.
+// Cloth: one line, Pcs = number of taka, Quantity in meters. Saree: one line per design, Pcs = Quantity.
+export const invoiceRows = (bill, dc) =>
+  (bill?.items || []).map((it) => {
+    const qty = Number(it.qty || 0);
+    const rate = Number(it.rate || 0);
+    const saree = it.kind === 'saree';
+    return {
+      desc: saree ? [it.designNo, it.quality].filter(Boolean).join(' ') : it.quality,
+      pcs: saree ? qty : Number(dc?.totalPieces || 0),
+      qty,
+      unit: saree ? 'Pcs' : 'Mtr',
+      rate,
+      amount: round2(qty * rate),
+    };
+  });

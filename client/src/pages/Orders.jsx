@@ -25,7 +25,7 @@ const HELP = {
   delivery: [
     '1. Delivery Challan is separate from the Challan Bill. It does not change stock, orders or money.',
     '2. Choose the Factory first. Each factory has its own challan numbers and list.',
-    '3. Type each taka meter and press Enter. SrNo, Total Pcs and Total Meters are automatic.',
+    '3. Then choose 1. Cloth or 2. Saree. Cloth: type each taka meter and press Enter. Saree: add Design No, Saree Quality, Pieces and Rate rows.',
     '4. Print or PDF gives the Delivery Challan with company details and 5 SrNo / Meter columns.',
     '5. Add or edit factory name, address, GST and PAN in Settings > Factories.',
   ],

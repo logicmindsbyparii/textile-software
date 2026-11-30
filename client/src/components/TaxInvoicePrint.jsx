@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { formatDcDate, formatDcMeter } from '../utils/deliveryChallan';
-import { amountInWords, formatInvoiceMoney } from '../utils/taxInvoice';
+import { amountInWords, formatInvoiceMoney, invoiceRows } from '../utils/taxInvoice';
 import { round2 } from '../utils/formatters';
 
 // Print-only Tax Invoice for a Challan Bill made from a Delivery Challan.
@@ -55,9 +55,10 @@ export default function TaxInvoicePrint({ bill, dc, factory, onDone }) {
   if (!bill) return null;
   const f = factory || {};
   const d = dc || {};
-  const item = (bill.items || [])[0] || {};
-  const pcs = Number(d.totalPieces || 0);
-  const qty = Number(bill.totalMeters || item.qty || 0);
+  const rows = invoiceRows(bill, d);
+  const pcs = rows.reduce((s, r) => s + Number(r.pcs || 0), 0);
+  const qty = round2(rows.reduce((s, r) => s + Number(r.qty || 0), 0));
+  const allPcs = rows.length > 0 && rows.every((r) => r.unit === 'Pcs');
   const addressLines = String(d.partyAddress || '').split(/\r?\n/).filter(Boolean);
   const half = round2((bill.gstRate || 0) / 2);
   const roundOff = Number(bill.roundOff || 0);
@@ -172,15 +173,17 @@ export default function TaxInvoicePrint({ bill, dc, factory, onDone }) {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td className="ti-l ti-up" style={{ whiteSpace: 'normal' }}>{item.quality}</td>
-              <td className="ti-r">{d.hsnCode || '-'}</td>
-              <td className="ti-r">{pcs || '-'}</td>
-              <td className="ti-r">{formatDcMeter(qty)}</td>
-              <td className="ti-l" style={{ paddingLeft: '3mm' }}>Mtr</td>
-              <td className="ti-r">{money2(item.rate)}</td>
-              <td className="ti-r ti-b">{formatInvoiceMoney(bill.basicAmount)}</td>
-            </tr>
+            {rows.map((row, i) => (
+              <tr key={i}>
+                <td className="ti-l ti-up" style={{ whiteSpace: 'normal' }}>{row.desc}</td>
+                <td className="ti-r">{d.hsnCode || '-'}</td>
+                <td className="ti-r">{row.pcs || '-'}</td>
+                <td className="ti-r">{row.unit === 'Pcs' ? row.qty : formatDcMeter(row.qty)}</td>
+                <td className="ti-l" style={{ paddingLeft: '3mm' }}>{row.unit}</td>
+                <td className="ti-r">{money2(row.rate)}</td>
+                <td className="ti-r ti-b">{formatInvoiceMoney(row.amount)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
 
@@ -242,7 +245,7 @@ export default function TaxInvoicePrint({ bill, dc, factory, onDone }) {
             <tr>
               <td className="ti-r" colSpan={2}>Total</td>
               <td className="ti-r">{pcs || ''}</td>
-              <td className="ti-r">{formatDcMeter(qty)}</td>
+              <td className="ti-r">{allPcs ? qty : formatDcMeter(qty)}</td>
               <td />
               <td className="ti-r">Rs.</td>
               <td className="ti-r ti-b">{formatInvoiceMoney(bill.grandTotal)}</td>

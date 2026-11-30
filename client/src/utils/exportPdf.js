@@ -3,7 +3,7 @@ import autoTable from 'jspdf-autotable';
 import { formatDateDisplay } from './dateUtils';
 import { formatQty, formatRupeesPdf } from './formatters';
 import { DC_GROUPS_PER_PAGE, DC_ROWS_PER_GROUP, buildDcPages, formatDcDate, formatDcMeter } from './deliveryChallan';
-import { amountInWords, formatInvoiceMoney } from './taxInvoice';
+import { amountInWords, formatInvoiceMoney, invoiceRows } from './taxInvoice';
 
 const sanitizePdfText = (val) => {
   if (val === undefined || val === null) return '';
@@ -337,7 +337,12 @@ export const exportDeliveryChallanPdf = ({ challan, factory, filename }) => {
     doc.setFontSize(size);
   };
 
-  const pages = buildDcPages(challan.pieces);
+  // Cloth: 60 meters per page (5 groups). Saree: 30 item rows per page.
+  const isSaree = challan.itemType === 'saree';
+  const sareeRows = (challan.sareeItems || []).map((it, i) => ({ ...it, srNo: i + 1 }));
+  const pages = isSaree
+    ? Array.from({ length: Math.max(1, Math.ceil(sareeRows.length / 30)) }, (_, p) => ({ items: sareeRows.slice(p * 30, p * 30 + 30) }))
+    : buildDcPages(challan.pieces);
   const addressLines = String(challan.partyAddress || '').split(/\r?\n/).filter(Boolean);
   const groupW = (x1 - x0) / DC_GROUPS_PER_PAGE;
 
@@ -400,6 +405,44 @@ export const exportDeliveryChallanPdf = ({ challan, factory, filename }) => {
     });
     y = top + lh * Math.max(info.length - 1, partyLines.length) + 9;
 
+    if (isSaree) {
+      // Saree: SrNo | Design No | Quality | Pcs
+      dash(y);
+      y += 14;
+      font(10);
+      doc.text('Item :', x0, y);
+      font(10, true);
+      doc.text('SAREE', x0 + 48, y);
+      doc.text(String(challan.totalPieces), x1, y, { align: 'right' });
+      font(10);
+      doc.text('Total Pcs :', x1 - doc.getTextWidth(String(challan.totalPieces)) - 72, y);
+      y += 8;
+      dash(y);
+      y += 13;
+      font(10, true);
+      doc.text('SrNo', x0 + 34, y, { align: 'right' });
+      doc.text('Design No', x0 + 52, y);
+      doc.text('Quality', x0 + 200, y);
+      doc.text('Pcs', x1 - 6, y, { align: 'right' });
+      y += 6;
+      dash(y);
+      font(10);
+      page.items.forEach((it) => {
+        y += lh;
+        doc.text(String(it.srNo), x0 + 34, y, { align: 'right' });
+        doc.text(up(it.designNo), x0 + 52, y, { maxWidth: 140 });
+        doc.text(up(it.quality), x0 + 200, y, { maxWidth: 250 });
+        doc.text(String(it.qty), x1 - 6, y, { align: 'right' });
+      });
+      y += 8;
+      dash(y);
+      y += 14;
+      font(10.5, true);
+      doc.text(pages.length > 1 ? 'Page Total' : 'Total', x0, y);
+      doc.text(String(page.items.reduce((s, it) => s + Number(it.qty || 0), 0)), x1 - 6, y, { align: 'right' });
+      y += 7;
+      dash(y);
+    } else {
     // Quality / Total Pcs / Meters
     dash(y);
     y += 14;
@@ -452,6 +495,7 @@ export const exportDeliveryChallanPdf = ({ challan, factory, filename }) => {
     });
     y += 7;
     dash(y);
+    }
 
     // Signatures
     y += 20;
@@ -481,9 +525,10 @@ export const exportTaxInvoicePdf = ({ bill, dc, factory, filename }) => {
   const lh = 13;
   const f = factory || {};
   const d = dc || {};
-  const item = (bill.items || [])[0] || {};
-  const pcs = Number(d.totalPieces || 0);
-  const qty = Number(bill.totalMeters || item.qty || 0);
+  const rows = invoiceRows(bill, d);
+  const pcs = rows.reduce((s, r) => s + Number(r.pcs || 0), 0);
+  const qty = Math.round(rows.reduce((s, r) => s + Number(r.qty || 0), 0) * 100) / 100;
+  const allPcs = rows.length > 0 && rows.every((r) => r.unit === 'Pcs');
   const half = Math.round(((bill.gstRate || 0) / 2) * 100) / 100;
   const up = (v) => sanitizePdfText(String(v || '').toUpperCase());
   const t = (v) => sanitizePdfText(v);
@@ -608,16 +653,19 @@ export const exportTaxInvoicePdf = ({ bill, dc, factory, filename }) => {
   doc.text('Rs.', cols.rs, y, { align: 'right' });
   y += 7;
   dash(y);
-  y += 15;
-  font(10);
-  doc.text(up(item.quality), x0, y, { maxWidth: 170 });
-  doc.text(t(d.hsnCode || '-'), cols.hsn, y, { align: 'right' });
-  doc.text(String(pcs || '-'), cols.pcs, y, { align: 'right' });
-  doc.text(formatDcMeter(qty), cols.qty, y, { align: 'right' });
-  doc.text('Mtr', cols.unit, y);
-  doc.text(m2(item.rate), cols.rate, y, { align: 'right' });
-  font(10.5, true);
-  doc.text(formatInvoiceMoney(bill.basicAmount), cols.rs, y, { align: 'right' });
+  // One line per item (cloth = 1 line, saree = 1 line per design)
+  rows.forEach((row, i) => {
+    y += i === 0 ? 15 : lh + 2;
+    font(10);
+    doc.text(up(row.desc), x0, y, { maxWidth: 175 });
+    doc.text(t(d.hsnCode || '-'), cols.hsn, y, { align: 'right' });
+    doc.text(String(row.pcs || '-'), cols.pcs, y, { align: 'right' });
+    doc.text(row.unit === 'Pcs' ? String(row.qty) : formatDcMeter(row.qty), cols.qty, y, { align: 'right' });
+    doc.text(row.unit, cols.unit, y);
+    doc.text(m2(row.rate), cols.rate, y, { align: 'right' });
+    font(10.5, true);
+    doc.text(formatInvoiceMoney(row.amount), cols.rs, y, { align: 'right' });
+  });
 
   // Summary block sits low on the page like the printed bill, but is pulled up when
   // terms / address are long so the whole invoice always stays on one A4 page.
@@ -665,7 +713,7 @@ export const exportTaxInvoicePdf = ({ bill, dc, factory, filename }) => {
   font(10.5);
   doc.text('Total', cols.hsn, y, { align: 'right' });
   doc.text(String(pcs || ''), cols.pcs, y, { align: 'right' });
-  doc.text(formatDcMeter(qty), cols.qty, y, { align: 'right' });
+  doc.text(allPcs ? String(qty) : formatDcMeter(qty), cols.qty, y, { align: 'right' });
   doc.text('Rs.', cols.rate, y, { align: 'right' });
   font(11, true);
   doc.text(formatInvoiceMoney(bill.grandTotal), x1, y, { align: 'right' });

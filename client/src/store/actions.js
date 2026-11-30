@@ -1083,25 +1083,59 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     const party = (state.parties || []).find((p) => p.id === payload.partyId);
     if (!party) return { ok: false, error: 'Please choose the Party from the saved party list.' };
     const partyName = String(payload.partyName || '').trim() || party.name;
-    const quality = String(payload.quality || '').trim();
-    if (!quality) return { ok: false, error: 'Please choose the Quality.' };
-    const rawRate = String(payload.rate ?? '').trim();
-    if (rawRate === '') return { ok: false, error: 'Please enter Rate per meter (needed for the Challan Bill).' };
-    const rate = round2(rawRate);
-    if (!Number.isFinite(Number(rawRate)) || rate < 0) return { ok: false, error: 'Rate cannot be negative.' };
     const gstType = ['none', 'cgst_sgst', 'igst'].includes(payload.gstType) ? payload.gstType : 'none';
     const gstRate = gstType === 'none' ? 0 : round2(payload.gstRate || 0);
     if (gstRate < 0 || gstRate > 100) return { ok: false, error: 'GST Rate must be between 0% and 100%.' };
 
-    for (const [i, p] of (payload.pieces || []).entries()) {
-      const raw = String(p?.meter ?? '').trim();
-      if (raw === '') continue;
-      const n = Number(raw);
-      if (!Number.isFinite(n) || n < 0) return { ok: false, error: `SrNo ${i + 1}: meter must be a positive number.` };
+    // Challan type: Cloth (meter grid, one quality) or Saree (design-wise item rows, like the Challan Bill)
+    const itemType = payload.itemType === 'saree' ? 'saree' : 'cloth';
+    let quality = '';
+    let rate = 0;
+    let pieces = [];
+    let sareeItems = [];
+    let totals;
+    let billItems;
+    if (itemType === 'saree') {
+      for (const [i, raw] of (payload.sareeItems || []).entries()) {
+        const line = `Row ${i + 1}`;
+        const designNo = String(raw.designNo || '').trim();
+        const q = String(raw.quality || '').trim();
+        const rawQty = String(raw.qty ?? '').trim();
+        const rawItemRate = String(raw.rate ?? '').trim();
+        if (!designNo && !q && rawQty === '' && rawItemRate === '') continue; // fully blank row
+        if (!designNo) return { ok: false, error: `${line}: please write the Saree Design No.` };
+        if (!q) return { ok: false, error: `${line}: please choose the Saree Quality.` };
+        const qty = round2(rawQty);
+        if (qty <= 0) return { ok: false, error: `${line}: please enter Pieces greater than 0.` };
+        if (!Number.isInteger(qty)) return { ok: false, error: `${line}: pieces must be a whole number.` };
+        if (rawItemRate === '') return { ok: false, error: `${line}: please enter Rate per piece (needed for the Challan Bill).` };
+        const itemRate = round2(rawItemRate);
+        if (!Number.isFinite(Number(rawItemRate)) || itemRate < 0) return { ok: false, error: `${line}: rate cannot be negative.` };
+        sareeItems.push({ designNo, quality: q, qty, rate: itemRate });
+      }
+      if (sareeItems.length === 0) return { ok: false, error: 'Please add at least one Saree item.' };
+      totals = { totalPieces: round2(sareeItems.reduce((s, it) => s + it.qty, 0)), totalMeters: 0 };
+      billItems = sareeItems.map((it) => ({ kind: 'saree', quality: it.quality, designNo: it.designNo, qty: it.qty, rate: it.rate }));
+    } else {
+      quality = String(payload.quality || '').trim();
+      if (!quality) return { ok: false, error: 'Please choose the Quality.' };
+      const rawRate = String(payload.rate ?? '').trim();
+      if (rawRate === '') return { ok: false, error: 'Please enter Rate per meter (needed for the Challan Bill).' };
+      rate = round2(rawRate);
+      if (!Number.isFinite(Number(rawRate)) || rate < 0) return { ok: false, error: 'Rate cannot be negative.' };
+      for (const [i, p] of (payload.pieces || []).entries()) {
+        const raw = String(p?.meter ?? '').trim();
+        if (raw === '') continue;
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n < 0) return { ok: false, error: `SrNo ${i + 1}: meter must be a positive number.` };
+      }
+      pieces = normalizeDcPieces(payload.pieces);
+      if (pieces.length === 0) return { ok: false, error: 'Please add at least one Meter entry.' };
+      totals = calcDcTotals(pieces);
+      billItems = [{ kind: 'cloth', quality, designNo: '', qty: totals.totalMeters, rate }];
     }
-    const pieces = normalizeDcPieces(payload.pieces);
-    if (pieces.length === 0) return { ok: false, error: 'Please add at least one Meter entry.' };
-    const totals = calcDcTotals(pieces);
+    // Same formula the Challan Bill uses, so the saved round-off always matches the bill
+    const basicAmount = calculateChallanItemsSummary(billItems).basicAmount;
     const broker = (state.brokers || []).find((b) => b.id === payload.brokerId);
 
     const record = {
@@ -1118,8 +1152,10 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       hsnCode: String(payload.hsnCode || '').trim(),
       brokerId: broker ? broker.id : '',
       brokerName: broker ? broker.name : String(payload.brokerName || '').trim(),
+      itemType,
       quality,
       pieces,
+      sareeItems,
       totalPieces: totals.totalPieces,
       totalMeters: totals.totalMeters,
       rate,
@@ -1145,7 +1181,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       partyId: party.id,
       orderId: existingBill?.orderId || '',
       brokerId: record.brokerId,
-      items: [{ kind: 'cloth', quality, designNo: '', qty: totals.totalMeters, rate }],
+      items: billItems,
       gstType,
       gstRate,
       transportName: record.transportName,
@@ -1155,7 +1191,7 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       remarks: existingBill?.remarks || `From Delivery Challan ${challanNo} (${factory.name})`,
     });
     if (!billRes.ok) return { ok: false, error: `Challan Bill: ${billRes.error}` };
-    const billGrand = calculateChallanGst({ basicAmount: round2(totals.totalMeters * rate), gstType, gstRate }).grandTotal;
+    const billGrand = calculateChallanGst({ basicAmount, gstType, gstRate }).grandTotal;
     const roundOff = calcRoundOff(billGrand);
 
     setState((prev) => {
