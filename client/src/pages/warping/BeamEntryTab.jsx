@@ -4,7 +4,16 @@ import { useStore } from '../../store';
 import { canSupervisorEditDate } from '../../store/actions';
 import { warpingTypeLabel } from '../../store/selectors';
 import { addDays, formatDateDisplay, formatTimeDisplay, getTodayString, isDateInFilter } from '../../utils/dateUtils';
-import { formatQty, formatRupees, round2 } from '../../utils/formatters';
+import {
+  DEFAULT_BEAM_LICENCE,
+  beamEntryAmount,
+  calcBeamAmount,
+  calcBeamBillableTaka,
+  calcBeamTaka,
+  formatQty,
+  formatRupees,
+  round2,
+} from '../../utils/formatters';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -24,7 +33,7 @@ export default function BeamEntryTab() {
   const warpBillMap = useMemo(() => selectors.selectBeamBillMap(state, 'warping'), [state, selectors]);
   const beamBillMap = useMemo(() => selectors.selectBeamBillMap(state, 'beam'), [state, selectors]);
   const activePeople = (state.warpingPeople || []).filter((p) => p.status !== 'Left');
-  const defaultRate = Number(state.settings?.warpingRatePerMeter) > 0 ? String(state.settings.warpingRatePerMeter) : '';
+  const defaultLicence = String(Number(state.settings?.beamLicence) > 0 ? state.settings.beamLicence : DEFAULT_BEAM_LICENCE);
 
   const emptyForm = () => ({
     id: null,
@@ -32,11 +41,11 @@ export default function BeamEntryTab() {
     personId: '',
     beamNo: '',
     material: state.yarnQualities?.[0] || '',
-    taka: '',
     tar: '',
     pano: '',
     meter: '',
-    rate: defaultRate,
+    licence: defaultLicence,
+    rate: '',
     remarks: '',
   });
   const [form, setForm] = useState(emptyForm);
@@ -48,7 +57,10 @@ export default function BeamEntryTab() {
   const [filterPerson, setFilterPerson] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const autoAmount = round2(Number(form.meter || 0) * Number(form.rate || 0));
+  // Meter ÷ Licence = Taka (shown with 2 decimals); full Taka × Rate = Amount
+  const autoTaka = calcBeamTaka(form.meter, form.licence);
+  const billableTaka = calcBeamBillableTaka(form.meter, form.licence);
+  const autoAmount = calcBeamAmount(form.meter, form.licence, form.rate);
 
   const submit = (addAnother) => {
     setError('');
@@ -59,7 +71,7 @@ export default function BeamEntryTab() {
     }
     setForm(
       addAnother
-        ? { ...emptyForm(), date: form.date, personId: form.personId, material: form.material, rate: form.rate }
+        ? { ...emptyForm(), date: form.date, personId: form.personId, material: form.material, licence: form.licence, rate: form.rate }
         : emptyForm()
     );
   };
@@ -72,11 +84,11 @@ export default function BeamEntryTab() {
       personId: r.personId,
       beamNo: r.beamNo,
       material: r.material,
-      taka: r.taka !== undefined && r.taka !== null ? String(r.taka) : '',
       tar: r.tar !== undefined && r.tar !== null ? String(r.tar) : '',
       pano: r.pano !== undefined && r.pano !== null ? String(r.pano) : '',
       meter: String(r.meter),
-      rate: r.rate !== undefined && r.rate !== null ? String(r.rate) : defaultRate,
+      licence: Number(r.licence) > 0 ? String(r.licence) : defaultLicence,
+      rate: r.rate !== undefined && r.rate !== null ? String(r.rate) : '',
       remarks: r.remarks || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -90,8 +102,9 @@ export default function BeamEntryTab() {
       taka: round2(b.taka || 0),
       tar: round2(b.tar || 0),
       pano: round2(b.pano || 0),
+      licence: round2(b.licence || 0),
       rate,
-      amount: round2(Number(b.meter || 0) * rate),
+      amount: beamEntryAmount(b),
       billInfo: [warpBillMap.get(b.id), beamBillMap.get(b.id)].filter(Boolean).join(', ') || '-',
     };
   };
@@ -133,6 +146,7 @@ export default function BeamEntryTab() {
     { key: 'tar', label: 'Tar', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatQty(r.tar || 0)}</span> },
     { key: 'pano', label: 'Pano', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatQty(r.pano || 0)}</span> },
     { key: 'meter', label: 'Total Meter', align: 'right', render: (r) => <span className="font-bold whitespace-nowrap">{formatQty(r.meter)} m</span> },
+    { key: 'licence', label: 'Licence', align: 'right', render: (r) => <span className="whitespace-nowrap">{r.licence ? formatQty(r.licence) : '-'}</span> },
     { key: 'rate', label: 'Rate', align: 'right', render: (r) => <span className="whitespace-nowrap">{formatRupees(r.rate)}</span> },
     { key: 'amount', label: 'Amount', align: 'right', render: (r) => <span className="font-extrabold whitespace-nowrap">{formatRupees(r.amount)}</span> },
   ];
@@ -207,7 +221,27 @@ export default function BeamEntryTab() {
               helper="Total meter on this beam"
             />
             <Input
-              label="Rate per Meter (₹)"
+              label="Licence"
+              required
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.licence}
+              onChange={(e) => setForm({ ...form, licence: e.target.value })}
+              placeholder={String(DEFAULT_BEAM_LICENCE)}
+              helper={`Meter per Taka (default ${defaultLicence})`}
+            />
+            <Input
+              label="Taka"
+              readOnly
+              value={formatQty(autoTaka)}
+              inputClassName="text-primary"
+              helper="Automatic = Meter ÷ Licence"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <Input
+              label="Rate per Taka (₹)"
               required
               type="number"
               step="0.01"
@@ -215,25 +249,14 @@ export default function BeamEntryTab() {
               value={form.rate}
               onChange={(e) => setForm({ ...form, rate: e.target.value })}
               placeholder="0"
-              helper={Number(state.settings?.warpingRatePerMeter) > 0 ? 'Default from Settings' : 'Price per meter in rupees'}
+              helper="Price per Taka in rupees"
             />
             <Input
-              label="Amount"
+              label="Total Amount"
               readOnly
               value={formatRupees(autoAmount)}
               inputClassName="text-primary"
-              helper="Automatic = Meter × Rate"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Input
-              label="Taka"
-              type="number"
-              step="0.01"
-              min="0"
-              value={form.taka}
-              onChange={(e) => setForm({ ...form, taka: e.target.value })}
-              placeholder="0"
+              helper={`Automatic = ${formatQty(billableTaka)} full Taka × Rate`}
             />
             <Input
               label="Tar"
@@ -363,7 +386,7 @@ export default function BeamEntryTab() {
                   <td className="px-2.5 py-2 text-right whitespace-nowrap">{formatQty(historyTaka)}</td>
                   <td colSpan={2} />
                   <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatQty(historyMeter)} m</td>
-                  <td />
+                  <td colSpan={2} />
                   <td className="px-2.5 py-2 text-right text-primary whitespace-nowrap">{formatRupees(historyAmount)}</td>
                   <td colSpan={isAdmin ? 2 : 1} />
                 </tr>

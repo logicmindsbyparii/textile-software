@@ -1,5 +1,5 @@
 import { diffDays, formatDateDisplay, getTodayString } from '../utils/dateUtils';
-import { round2 } from '../utils/formatters';
+import { calcBeamAmount, calcBeamTaka, round2 } from '../utils/formatters';
 import { normalizeGst } from '../utils/gst';
 import { calculateChallanGst, calculateChallanItemsSummary } from '../utils/gst';
 import { selectOrderDelivered, selectPartyDetails } from './selectors';
@@ -610,11 +610,17 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
     if (!payload.material) return { ok: false, error: 'Please select the Material / Yarn Quality.' };
     const meter = round2(payload.meter);
     if (meter <= 0) return { ok: false, error: 'Please enter Total Meter greater than 0.' };
+    const rawLicence = String(payload.licence ?? '').trim();
+    if (rawLicence === '') return { ok: false, error: 'Please enter Licence.' };
+    const licence = round2(rawLicence);
+    if (!(licence > 0)) return { ok: false, error: 'Licence must be greater than 0.' };
     const rawRate = String(payload.rate ?? '').trim();
-    if (rawRate === '') return { ok: false, error: 'Please enter Rate per Meter.' };
+    if (rawRate === '') return { ok: false, error: 'Please enter Rate per Taka.' };
     const rate = round2(rawRate);
-    if (rate < 0) return { ok: false, error: 'Rate per Meter cannot be negative.' };
-    const amount = round2(meter * rate);
+    if (rate < 0) return { ok: false, error: 'Rate per Taka cannot be negative.' };
+    // Meter ÷ Licence = Taka; full Taka × Rate = Amount
+    const autoTaka = calcBeamTaka(meter, licence);
+    const amount = calcBeamAmount(meter, licence, rate);
 
     const parseOptionalNum = (raw, label) => {
       const s = String(raw ?? '').trim();
@@ -623,8 +629,6 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       if (!Number.isFinite(n) || n < 0) return { ok: false, error: `${label} cannot be negative.` };
       return { ok: true, value: round2(n) };
     };
-    const takaCheck = parseOptionalNum(payload.taka, 'Taka');
-    if (!takaCheck.ok) return takaCheck;
     const tarCheck = parseOptionalNum(payload.tar, 'Tar');
     if (!tarCheck.ok) return tarCheck;
     const panoCheck = parseOptionalNum(payload.pano, 'Pano');
@@ -636,10 +640,11 @@ export const createStoreActions = ({ state, setState, currentUser, showToast }) 
       personId: payload.personId,
       beamNo,
       material: payload.material,
-      taka: takaCheck.value,
+      taka: autoTaka,
       tar: tarCheck.value,
       pano: panoCheck.value,
       meter,
+      licence,
       rate,
       amount,
       remarks: String(payload.remarks || '').trim(),

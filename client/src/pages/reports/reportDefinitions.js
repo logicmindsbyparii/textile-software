@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import * as sel from '../../store/selectors';
 import { formatDateDisplay, formatMonthLabel, getTodayString, isDateInFilter } from '../../utils/dateUtils';
-import { formatQty, formatRupees, formatRupeesPdf, round2 } from '../../utils/formatters';
+import { beamEntryAmount, formatQty, formatRupees, formatRupeesPdf, round2 } from '../../utils/formatters';
 
 // Column helpers: every column gives a screen value, a PDF value and an Excel value
 const txt = (key, label) => ({ key, label });
@@ -90,7 +90,8 @@ export const buildReports = (state, { fromDate, toDate }) => {
         pano: round2(b.pano || 0),
         meter,
         rate,
-        amount: round2(b.amount ?? meter * rate),
+        licence: round2(b.licence || 0),
+        amount: beamEntryAmount(b),
       };
     });
 
@@ -218,7 +219,7 @@ export const buildReports = (state, { fromDate, toDate }) => {
       columns: [date('date'), txt('karigarName', 'Karigar'), txt('designNo', 'Design No'), txt('quality', 'Saree Quality'), qty('pieces', 'Pieces', 'pcs'), txt('operator', 'Operator')],
       summary: [`Total: ${formatQty(sumBy(sareeRows, 'pieces'))} pcs`] },
     { key: 'beamEntries', group: 'Production', title: 'Daily Beam Entry Report', icon: Cylinder, subtitle: range, rows: beamEntryRows,
-      columns: [date('date'), txt('beamNo', 'Beam No'), txt('personName', 'Person'), txt('material', 'Material'), qty('taka', 'Taka', ''), qty('tar', 'Tar', ''), qty('pano', 'Pano', ''), qty('meter', 'Total Meter', 'm'), money('rate', 'Rate'), money('amount', 'Amount')],
+      columns: [date('date'), txt('beamNo', 'Beam No'), txt('personName', 'Person'), txt('material', 'Material'), qty('taka', 'Taka', ''), qty('tar', 'Tar', ''), qty('pano', 'Pano', ''), qty('meter', 'Total Meter', 'm'), qty('licence', 'Licence', ''), money('rate', 'Rate'), money('amount', 'Amount')],
       summary: [`Total Beams: ${beamEntryRows.length}   Total Meter: ${formatQty(sumBy(beamEntryRows, 'meter'))} m   Total Amount: ${formatRupeesPdf(sumBy(beamEntryRows, 'amount'))}`] },
     (() => { const rows = groupMeters((d) => d, (k) => formatDateDisplay(k)); return { key: 'meterDay', group: 'Production', title: 'Total Meter by Day', icon: CalendarDays, subtitle: range, rows, columns: meterCols('Date'), summary: meterSummary(rows) }; })(),
     (() => { const rows = groupMeters((d) => d.slice(0, 7), (k) => formatMonthLabel(k)); return { key: 'meterMonth', group: 'Production', title: 'Total Meter by Month', icon: CalendarDays, subtitle: range, rows, columns: meterCols('Month'), summary: meterSummary(rows) }; })(),
