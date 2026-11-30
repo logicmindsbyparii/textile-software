@@ -7,8 +7,9 @@ import { round2 } from '../utils/formatters';
 // `bill` comes from selectChallans (totals already worked out), `dc` is the linked Delivery Challan.
 const STYLES = `
 @page { size: A4 portrait; margin: 8mm; }
+@media print { html, body { margin: 0 !important; padding: 0 !important; height: auto !important; } main { padding: 0 !important; margin: 0 !important; } }
 .ti-print { font-family: Courier New, Courier, monospace; color: #000; font-size: 10.5pt; line-height: 1.3; }
-.ti-sheet { border: 1.2px solid #000; padding: 4mm 5mm; min-height: 276mm; display: flex; flex-direction: column; box-sizing: border-box; }
+.ti-sheet { border: 1.2px solid #000; padding: 4mm 5mm; height: 279mm; overflow: hidden; break-inside: avoid; page-break-inside: avoid; display: flex; flex-direction: column; box-sizing: border-box; }
 .ti-center { text-align: center; }
 .ti-b { font-weight: 700; }
 .ti-tag { font-size: 11pt; font-weight: 700; letter-spacing: 0.5px; }
