@@ -22,7 +22,7 @@ import { StoreProvider, useStore } from './store';
 import { getLongDateInfo, getTodayString } from './utils/dateUtils';
 import BrandMark from './components/BrandMark';
 import Button from './components/Button';
-import Toast from './components/Toast';
+import { Toaster } from 'react-hot-toast';
 
 import Login from './pages/Login';
 import Home from './pages/Home';
@@ -61,16 +61,11 @@ const SUPERVISOR_MENU = [
 ];
 
 function AppShell() {
-  const { currentUser, isAdmin, toast, clearToast, logout } = useStore();
+  const { currentUser, isAdmin, logout } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!currentUser) {
-    return (
-      <>
-        <Toast toast={toast} onClose={clearToast} />
-        <Login />
-      </>
-    );
+    return <Login />;
   }
 
   const menuItems = isAdmin ? ADMIN_MENU : SUPERVISOR_MENU;
@@ -78,7 +73,6 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex bg-bg text-text-main">
-      <Toast toast={toast} onClose={clearToast} />
 
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
@@ -232,6 +226,29 @@ function AppShell() {
 export default function App() {
   return (
     <StoreProvider>
+      <Toaster
+        position="top-right"
+        containerClassName="no-print"
+        toastOptions={{
+          duration: 3500,
+          style: {
+            background: '#FFFFFF',
+            color: '#1B2430',
+            border: '1px solid #E2E5EA',
+            borderRadius: '10px',
+            fontSize: '14px',
+            fontWeight: '600',
+            boxShadow: '0 4px 12px rgba(27, 36, 48, 0.08)',
+            padding: '10px 14px',
+          },
+          success: {
+            iconTheme: { primary: '#18794E', secondary: '#FFFFFF' },
+          },
+          error: {
+            iconTheme: { primary: '#B3261E', secondary: '#FFFFFF' },
+          },
+        }}
+      />
       <BrowserRouter>
         <AppShell />
       </BrowserRouter>
