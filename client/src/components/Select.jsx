@@ -17,16 +17,16 @@ export default function Select({
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
       {label && (
-        <label htmlFor={selectId} className="text-xs sm:text-sm font-bold text-text-main flex items-center gap-1">
+        <label htmlFor={selectId} className="text-xs sm:text-sm font-semibold text-text-main flex items-center gap-1">
           <span>{label}</span>
-          {required && <span className="text-danger font-extrabold" aria-hidden="true">*</span>}
+          {required && <span className="text-danger font-bold" aria-hidden="true">*</span>}
         </label>
       )}
       <div className="relative">
         <select
           id={selectId}
-          className={`w-full min-h-[36px] pl-3 pr-9 py-1.5 rounded border bg-surface text-sm font-semibold text-text-main appearance-none cursor-pointer transition-colors ${
-            error ? 'border-danger' : 'border-border focus:border-primary'
+          className={`w-full min-h-[36px] pl-3 pr-9 py-1.5 rounded border bg-surface text-sm font-medium text-text-main appearance-none cursor-pointer shadow-xs ${
+            error ? 'border-danger' : 'border-border hover:border-border-strong'
           }`}
           {...rest}
         >
@@ -44,7 +44,7 @@ export default function Select({
         <ChevronDown className="w-4 h-4 text-text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
       </div>
       {error ? (
-        <p className="text-xs font-bold text-danger flex items-center gap-1">
+        <p className="text-xs font-semibold text-danger flex items-center gap-1">
           <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
           <span>{error}</span>
         </p>

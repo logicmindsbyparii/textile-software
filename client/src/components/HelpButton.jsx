@@ -14,7 +14,7 @@ export default function HelpButton({ title = 'How to use this page', lines = [] 
         onClick={() => setOpen(true)}
         className="no-print"
       >
-        ? Help
+        Help
       </Button>
 
       <Modal
@@ -24,7 +24,7 @@ export default function HelpButton({ title = 'How to use this page', lines = [] 
         maxWidth="max-w-lg"
       >
         <div className="flex flex-col gap-3">
-          <div className="bg-bg border border-border rounded p-3 space-y-2">
+          <div className="bg-bg border border-border/70 rounded p-3.5 space-y-2">
             {lines.map((line, i) => (
               <p key={i} className="text-sm font-medium text-text-main leading-relaxed">
                 {line}

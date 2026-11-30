@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import Button from './Button';
 
 const ITEM_STYLES = {
-  default: { text: 'text-text-main hover:bg-bg', icon: 'text-primary' },
+  default: { text: 'text-text-main hover:bg-primary-light/60', icon: 'text-primary' },
   success: { text: 'text-success hover:bg-bg', icon: 'text-success' },
   accent: { text: 'text-accent hover:bg-bg', icon: 'text-accent' },
   danger: { text: 'text-danger hover:bg-danger/10', icon: 'text-danger' },
@@ -75,7 +75,7 @@ export default function RowActionsMenu({ items = [], ariaLabel = 'Row actions', 
             role="menu"
             aria-label={ariaLabel}
             style={{ top: menuPos.top, bottom: menuPos.bottom, right: menuPos.right }}
-            className="fixed z-50 min-w-[9.5rem] rounded-card border border-border bg-surface py-1 shadow-card"
+            className="fixed z-50 min-w-[9.5rem] rounded-card border border-border bg-surface p-1 shadow-lift animate-pop-in"
           >
             {visibleItems.map((item, idx) => {
               const Icon = item.icon;
@@ -83,7 +83,7 @@ export default function RowActionsMenu({ items = [], ariaLabel = 'Row actions', 
               const showDivider = item.dividerBefore || (item.tone === 'danger' && idx > 0);
               return (
                 <React.Fragment key={item.label}>
-                  {showDivider && <div className="my-1 border-t border-border" />}
+                  {showDivider && <div className="my-1 mx-1 border-t border-border" />}
                   <button
                     type="button"
                     role="menuitem"
@@ -91,7 +91,7 @@ export default function RowActionsMenu({ items = [], ariaLabel = 'Row actions', 
                       setMenuPos(null);
                       item.onClick?.();
                     }}
-                    className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${toneStyle.text}`}
+                    className={`flex w-full items-center gap-2 px-2.5 py-1.5 rounded-md text-left text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${toneStyle.text}`}
                   >
                     {Icon && <Icon className={`h-3.5 w-3.5 flex-shrink-0 ${toneStyle.icon}`} />}
                     <span>{item.label}</span>

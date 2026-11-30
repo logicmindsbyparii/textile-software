@@ -5,7 +5,6 @@ import {
   Building2,
   ClipboardList,
   Cylinder,
-  Factory,
   FileBarChart2,
   HardHat,
   IndianRupee,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { StoreProvider, useStore } from './store';
 import { getLongDateInfo, getTodayString } from './utils/dateUtils';
+import BrandMark from './components/BrandMark';
 import Button from './components/Button';
 import Toast from './components/Toast';
 
@@ -83,27 +83,27 @@ function AppShell() {
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="no-print fixed inset-0 z-40 bg-text-main/40 lg:hidden"
+          className="no-print fixed inset-0 z-40 bg-loom-deep/50 backdrop-blur-[2px] lg:hidden animate-fade-in"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* Light Sidebar */}
+      {/* Loom Sidebar */}
       <aside
-        className={`no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-surface border-r border-border flex flex-col flex-shrink-0 transition-transform duration-200 ${
+        className={`no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-loom weave text-surface border-r border-loom-deep flex flex-col flex-shrink-0 transition-transform duration-200 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="px-4 py-4 border-b border-border flex items-center justify-between gap-3">
+        <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded bg-primary text-surface flex items-center justify-center flex-shrink-0">
-              <Factory className="w-6 h-6" />
+            <div className="w-10 h-10 rounded bg-white/[0.08] ring-1 ring-inset ring-white/15 text-surface flex items-center justify-center flex-shrink-0">
+              <BrandMark className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <div className="text-xl font-extrabold text-text-main leading-tight truncate">
+              <div className="font-display text-xl font-bold tracking-[-0.02em] text-surface leading-tight truncate">
                 TanaBana
               </div>
-              <div className="text-sm font-semibold text-text-muted truncate">
+              <div className="text-xs font-medium text-white/55 truncate">
                 Loom Factory Manager
               </div>
             </div>
@@ -112,13 +112,13 @@ function AppShell() {
             type="button"
             aria-label="Close menu"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded border border-border text-text-main cursor-pointer"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded border border-white/15 text-surface hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
+        <nav className="flex-1 overflow-y-auto p-2.5 space-y-0.5 [scrollbar-color:rgba(255,255,255,0.2)_transparent]">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -128,34 +128,38 @@ function AppShell() {
                 end={item.path === '/'}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 min-h-[38px] px-3 rounded text-sm font-bold transition-colors ${
+                  `group relative flex items-center gap-3 min-h-[38px] px-3 rounded text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'bg-primary-light text-primary border border-primary font-extrabold'
-                      : 'bg-surface text-text-main border border-transparent hover:bg-bg'
+                      ? 'bg-white/[0.09] text-surface before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-zari'
+                      : 'text-white/65 hover:bg-white/[0.05] hover:text-surface'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 flex-shrink-0 stroke-[2.2]" />
-                <span>{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-4 h-4 flex-shrink-0 stroke-[2.2] ${
+                        isActive ? 'text-zari' : 'text-white/50 group-hover:text-white/80'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-border bg-bg">
+        <div className="p-3 border-t border-white/10 bg-loom-deep/60">
           <div className="flex items-center gap-3">
-            <div
-              className={`w-10 h-10 rounded flex items-center justify-center text-surface flex-shrink-0 ${
-                isAdmin ? 'bg-primary' : 'bg-accent'
-              }`}
-            >
+            <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-white/[0.08] ring-1 ring-inset ring-white/15 text-zari">
               {isAdmin ? <Shield className="w-5 h-5" /> : <HardHat className="w-5 h-5" />}
             </div>
             <div className="min-w-0">
-              <div className="text-base font-extrabold text-text-main truncate">
+              <div className="text-base font-bold text-surface truncate">
                 {currentUser.name}
               </div>
-              <div className="text-sm font-bold text-text-muted">
+              <div className="text-xs font-medium text-white/55">
                 {isAdmin ? 'Admin (Owner)' : 'Supervisor'}
               </div>
             </div>
@@ -166,26 +170,27 @@ function AppShell() {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-30 bg-surface border-b border-border px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
+        <header className="no-print sticky top-0 z-30 bg-surface/85 backdrop-blur-md border-b border-border/80 px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden min-w-[36px] min-h-[36px] rounded border border-border bg-bg text-text-main flex items-center justify-center cursor-pointer"
+              className="lg:hidden min-w-[36px] min-h-[36px] rounded border border-border bg-surface shadow-xs text-text-main hover:bg-bg flex items-center justify-center cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="hidden sm:block text-sm font-bold text-text-muted truncate">
+            <div className="hidden sm:block text-sm font-semibold text-text-muted truncate">
               {todayInfo.dayName}, {todayInfo.formatted}
             </div>
-            <div className="sm:hidden text-base font-extrabold text-primary truncate">
+            <div className="sm:hidden flex items-center gap-2 font-display text-base font-bold tracking-[-0.02em] text-primary truncate">
+              <BrandMark className="w-5 h-5" weft="#0C4A57" warp="#9C6B17" gap="#FFFFFF" />
               TanaBana
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded bg-bg border border-border text-sm font-bold text-text-main">
+            <div className="hidden md:flex items-center gap-1.5 pl-2 pr-3 py-1 rounded-full bg-bg border border-border text-sm font-semibold text-text-main">
               {isAdmin ? (
                 <Shield className="w-4 h-4 text-primary" />
               ) : (
@@ -193,7 +198,7 @@ function AppShell() {
               )}
               <span>{currentUser.name}</span>
             </div>
-            <Button size="sm" variant="danger" icon={LogOut} onClick={logout}>
+            <Button size="sm" variant="outlineDanger" icon={LogOut} onClick={logout}>
               Logout
             </Button>
           </div>

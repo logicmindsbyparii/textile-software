@@ -9,15 +9,102 @@
   }
 
   body {
-    background-color: #F6F7F9;
-    color: #1B2430;
+    background-color: #F2F4F3;
+    color: #13222A;
     font-size: 16px;
     line-height: 24px;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2 {
+    font-family: theme('fontFamily.display');
+    letter-spacing: -0.015em;
+  }
+
+  h1 {
+    letter-spacing: -0.025em;
+  }
+
+  table,
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: rgba(12, 74, 87, 0.16);
   }
 
   *:focus-visible {
-    outline: 3px solid #0F5C6E;
+    outline: 2px solid #0C4A57;
     outline-offset: 2px;
+  }
+
+  /* Form fields get a soft focus ring instead of the hard outline */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #0C4A57;
+    box-shadow: 0 0 0 4px rgba(12, 74, 87, 0.12);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: #0C4A57;
+  }
+
+  /* Thin, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #C5CECB transparent;
+  }
+}
+
+@layer utilities {
+  /* Woven texture: fine warp + weft threads, used on the loom panel and primary tiles */
+  .weave {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 5px);
+  }
+
+  .weave-ink {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(12, 74, 87, 0.028) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(0deg, rgba(12, 74, 87, 0.02) 0 1px, transparent 1px 7px);
+  }
+}
+
+/* Each page eases in when you open it from the sidebar (runs once per page mount) */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+main > * {
+  animation: page-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -28,7 +115,7 @@
 @media print {
   body {
     background-color: #FFFFFF !important;
-    color: #1B2430 !important;
+    color: #13222A !important;
     font-size: 16px !important;
   }
 

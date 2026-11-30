@@ -3,7 +3,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Delete,
-  Factory,
   HardHat,
   KeyRound,
   LogIn,
@@ -11,6 +10,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { useStore } from '../store';
+import BrandMark from '../components/BrandMark';
 import Button from '../components/Button';
 
 export default function Login() {
@@ -76,24 +76,23 @@ export default function Login() {
   });
 
   return (
-    <div className="min-h-screen bg-bg text-text-main flex flex-col items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen bg-bg weave-ink text-text-main flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-4xl">
         {/* Brand Header */}
         <div className="text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-card bg-primary text-surface shadow-card mb-3">
-            <Factory className="w-9 h-9" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-card bg-loom weave text-surface shadow-card ring-1 ring-loom-deep mb-4">
+            <BrandMark className="w-9 h-9" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">
-            TanaBana - Loom Factory Manager
-          </h1>
-          <p className="text-base font-medium text-text-muted mt-1">
+          <h1 className="text-3xl sm:text-[34px] sm:leading-[40px] font-bold text-text-main">TanaBana</h1>
+          <p className="text-sm font-semibold text-accent mt-0.5">Loom Factory Manager</p>
+          <p className="text-base font-medium text-text-muted mt-3">
             Tap your name and enter your 4-digit PIN to open
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left: User Selection Cards */}
-          <div className="bg-surface border border-border rounded-card shadow-card p-6 flex flex-col gap-4">
+          <div className="bg-surface border border-border rounded-sheet shadow-card p-6 flex flex-col gap-4">
             <h2 className="text-xl font-bold text-text-main">1. Choose Your Name</h2>
             <div className="flex flex-col gap-3">
               {users.map((user) => {
@@ -108,25 +107,25 @@ export default function Login() {
                       setPin('');
                       setErrorMsg('');
                     }}
-                    className={`w-full min-h-[76px] p-4 rounded-card border-2 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                    className={`w-full min-h-[76px] p-4 rounded-card border text-left flex items-center justify-between gap-3 transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer ${
                       isSelected
-                        ? 'bg-primary-light border-primary text-text-main'
-                        : 'bg-surface border-border hover:bg-bg'
+                        ? 'bg-primary-light/70 border-primary text-text-main ring-4 ring-primary/10'
+                        : 'bg-surface border-border shadow-xs hover:border-border-strong hover:bg-bg'
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
-                        className={`w-12 h-12 rounded flex items-center justify-center flex-shrink-0 text-surface ${
-                          isRoleAdmin ? 'bg-primary' : 'bg-accent'
+                        className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
+                          isRoleAdmin ? 'bg-primary text-zari' : 'bg-accent/10 text-accent'
                         }`}
                       >
                         {isRoleAdmin ? <Shield className="w-6 h-6" /> : <HardHat className="w-6 h-6" />}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-lg font-extrabold text-text-main truncate">
+                        <div className="text-lg font-bold text-text-main truncate">
                           {user.name}
                         </div>
-                        <div className="text-sm font-bold text-text-muted">
+                        <div className="text-sm font-medium text-text-muted">
                           {isRoleAdmin ? 'Admin (Owner)' : 'Supervisor'}
                         </div>
                       </div>
@@ -140,7 +139,7 @@ export default function Login() {
             </div>
 
             <div className="mt-auto pt-4 border-t border-border">
-              <p className="text-sm font-semibold text-text-muted">
+              <p className="text-sm font-medium text-text-muted">
                 Default Demo PINs: Admin = <span className="font-extrabold text-text-main">1234</span> | Supervisor ={' '}
                 <span className="font-extrabold text-text-main">1111</span>
               </p>
@@ -150,7 +149,7 @@ export default function Login() {
           {/* Right: 4-Digit On-Screen PIN Pad */}
           <form
             onSubmit={handleSubmit}
-            className="bg-surface border border-border rounded-card shadow-card p-6 flex flex-col gap-5"
+            className="bg-surface border border-border rounded-sheet shadow-card p-6 flex flex-col gap-5"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xl font-bold text-text-main flex items-center gap-2">
@@ -158,7 +157,7 @@ export default function Login() {
                 <span>2. Enter PIN</span>
               </h2>
               {activeUser && (
-                <span className="text-sm font-bold px-3 py-1 rounded bg-primary-light text-primary">
+                <span className="text-sm font-semibold px-3 py-1 rounded-full bg-primary-light text-primary">
                   {activeUser.name}
                 </span>
               )}
@@ -171,9 +170,9 @@ export default function Login() {
                 return (
                   <div
                     key={slot}
-                    className={`h-16 rounded border-2 flex items-center justify-center text-3xl font-extrabold ${
+                    className={`h-16 rounded-card border flex items-center justify-center text-3xl font-bold transition-colors duration-150 ${
                       filled
-                        ? 'border-primary bg-primary-light text-primary'
+                        ? 'border-primary bg-primary-light text-primary ring-4 ring-primary/10'
                         : 'border-border bg-bg text-text-muted'
                     }`}
                   >
@@ -186,7 +185,7 @@ export default function Login() {
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3.5 rounded border-2 border-danger bg-bg text-danger text-base font-bold flex items-center gap-2.5"
+                className="p-3.5 rounded border border-danger/30 bg-danger/5 text-danger text-base font-semibold flex items-center gap-2.5 animate-pop-in"
               >
                 <AlertCircle className="w-6 h-6 flex-shrink-0" />
                 <span>{errorMsg}</span>
@@ -200,7 +199,7 @@ export default function Login() {
                   key={digit}
                   type="button"
                   onClick={() => handleDigit(digit)}
-                  className="min-h-[52px] rounded border-2 border-border bg-bg hover:bg-primary-light hover:border-primary text-2xl font-extrabold text-text-main transition-colors cursor-pointer"
+                  className="min-h-[52px] rounded-card border border-border bg-surface shadow-xs hover:bg-primary-light/60 hover:border-primary/40 active:translate-y-px font-display text-2xl font-semibold tabular-nums text-text-main transition-[background-color,border-color,transform] duration-150 cursor-pointer"
                 >
                   {digit}
                 </button>
@@ -208,7 +207,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={handleClear}
-                className="min-h-[52px] rounded border-2 border-border bg-surface hover:bg-bg text-base font-bold text-text-muted flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[52px] rounded-card border border-transparent bg-bg hover:border-border text-base font-semibold text-text-muted flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-5 h-5" />
                 <span>Clear</span>
@@ -216,7 +215,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => handleDigit('0')}
-                className="min-h-[52px] rounded border-2 border-border bg-bg hover:bg-primary-light hover:border-primary text-2xl font-extrabold text-text-main transition-colors cursor-pointer"
+                className="min-h-[52px] rounded-card border border-border bg-surface shadow-xs hover:bg-primary-light/60 hover:border-primary/40 active:translate-y-px font-display text-2xl font-semibold tabular-nums text-text-main transition-[background-color,border-color,transform] duration-150 cursor-pointer"
               >
                 0
               </button>
@@ -224,7 +223,7 @@ export default function Login() {
                 type="button"
                 onClick={handleBackspace}
                 aria-label="Backspace"
-                className="min-h-[52px] rounded border-2 border-border bg-surface hover:bg-bg text-base font-bold text-danger flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[52px] rounded-card border border-transparent bg-bg hover:border-danger/30 text-base font-semibold text-danger flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Delete className="w-6 h-6" />
                 <span>Back</span>
