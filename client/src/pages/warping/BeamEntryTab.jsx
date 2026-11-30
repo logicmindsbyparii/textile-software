@@ -13,6 +13,7 @@ import {
   formatQty,
   formatRupees,
   round2,
+  toWholeTaka,
 } from '../../utils/formatters';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -57,7 +58,7 @@ export default function BeamEntryTab() {
   const [filterPerson, setFilterPerson] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Meter ÷ Licence = Taka (shown with 2 decimals); full Taka × Rate = Amount
+  // Meter ÷ Licence = full Taka (no decimals); Taka × Rate = Amount
   const autoTaka = calcBeamTaka(form.meter, form.licence);
   const billableTaka = calcBeamBillableTaka(form.meter, form.licence);
   const autoAmount = calcBeamAmount(form.meter, form.licence, form.rate);
@@ -99,7 +100,7 @@ export default function BeamEntryTab() {
     return {
       ...b,
       personName: peopleMap.get(b.personId)?.name || 'Unknown',
-      taka: round2(b.taka || 0),
+      taka: toWholeTaka(b.taka),
       tar: round2(b.tar || 0),
       pano: round2(b.pano || 0),
       licence: round2(b.licence || 0),

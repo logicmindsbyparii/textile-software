@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import * as sel from '../../store/selectors';
 import { formatDateDisplay, formatMonthLabel, getTodayString, isDateInFilter } from '../../utils/dateUtils';
-import { beamEntryAmount, formatQty, formatRupees, formatRupeesPdf, round2 } from '../../utils/formatters';
+import { beamEntryAmount, formatQty, formatRupees, formatRupeesPdf, round2, toWholeTaka } from '../../utils/formatters';
 
 // Column helpers: every column gives a screen value, a PDF value and an Excel value
 const txt = (key, label) => ({ key, label });
@@ -85,7 +85,7 @@ export const buildReports = (state, { fromDate, toDate }) => {
       return {
         ...b,
         personName: warpName.get(b.personId) || 'Unknown',
-        taka: round2(b.taka || 0),
+        taka: toWholeTaka(b.taka),
         tar: round2(b.tar || 0),
         pano: round2(b.pano || 0),
         meter,
