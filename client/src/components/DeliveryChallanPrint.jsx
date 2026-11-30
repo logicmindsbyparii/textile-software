@@ -7,6 +7,7 @@ import { DC_ROWS_PER_GROUP, buildDcPages, formatDcDate, formatDcMeter } from '..
 // Render while `challan` is set (page content gets `no-print`); onDone fires after printing.
 const STYLES = `
 @page { size: A4 portrait; margin: 10mm; }
+@media print { html, body { margin: 0 !important; padding: 0 !important; height: auto !important; } main { padding: 0 !important; margin: 0 !important; } }
 .dc-print { font-family: 'Courier New', Courier, monospace; color: #000; font-size: 10.5pt; line-height: 1.35; }
 .dc-page { page-break-after: always; break-after: page; padding: 2mm 1mm; }
 .dc-page:last-child { page-break-after: auto; break-after: auto; }

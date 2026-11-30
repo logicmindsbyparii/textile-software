@@ -264,36 +264,51 @@ export const exportYarnBillPdf = ({ bill, party }) => {
 };
 
 // Generic bill PDF: details table + optional item table (used by Challan PDF)
+// Bill PDF on a single A4 page: details are shown two pairs per row (Field | Details | Field | Details)
+// and the Final Grand Total gets its own highlighted full-width row.
 export const exportBillPdf = ({ title, subtitle, details = [], itemHead, itemRows = [], filename }) => {
   const doc = new jsPDF('p', 'pt', 'a4');
   drawBrandHeader(doc, title, subtitle);
+  const grand = details.find(([k]) => k === 'Final Grand Total');
+  const rest = details.filter(([k]) => k !== 'Final Grand Total');
+  const body = [];
+  for (let i = 0; i < rest.length; i += 2) {
+    const [k1, v1] = rest[i];
+    const [k2, v2] = rest[i + 1] || ['', ''];
+    body.push([k1, sanitizePdfText(v1), k2, sanitizePdfText(v2)]);
+  }
+  if (grand) body.push([{ content: 'Final Grand Total', styles: { halign: 'left' } }, { content: sanitizePdfText(grand[1]), colSpan: 3 }]);
+
+  // Shrink text a little when there are many item rows, so the page never overflows
+  const compact = itemRows.length > 12;
   autoTable(doc, {
-    startY: 140,
-    head: [['Field', 'Details']],
-    body: details.map(([k, v]) => [k, sanitizePdfText(v)]),
+    startY: 134,
+    head: [['Field', 'Details', 'Field', 'Details']],
+    body,
     theme: 'grid',
-    styles: { fontSize: 11, cellPadding: 7, textColor: [27, 36, 48], lineColor: [226, 229, 234], lineWidth: 0.75 },
+    pageBreak: 'avoid',
+    styles: { fontSize: compact ? 8.5 : 9.5, cellPadding: compact ? 3.5 : 4.5, textColor: [27, 36, 48], lineColor: [226, 229, 234], lineWidth: 0.75, overflow: 'linebreak' },
     headStyles: { fillColor: [238, 241, 244], textColor: [27, 36, 48], fontStyle: 'bold' },
-    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 160 } },
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 112 }, 2: { fontStyle: 'bold', cellWidth: 100 } },
     didParseCell: (data) => {
-      if (data.section === 'body' && data.row?.raw?.[0] === 'Final Grand Total') {
+      if (data.section === 'body' && data.row.index === body.length - 1 && grand) {
         data.cell.styles.fillColor = [230, 242, 244];
         data.cell.styles.textColor = [15, 92, 110];
         data.cell.styles.fontStyle = 'bold';
-        data.cell.styles.fontSize = 12;
+        data.cell.styles.fontSize = compact ? 10 : 11;
       }
     },
     margin: { left: 36, right: 36 },
   });
   if (itemHead && itemRows.length > 0) {
     autoTable(doc, {
-      startY: (doc.lastAutoTable?.finalY || 160) + 20,
+      startY: (doc.lastAutoTable?.finalY || 160) + 14,
       head: [itemHead.map(sanitizePdfText)],
       body: itemRows.map((r) => r.map(sanitizePdfText)),
       theme: 'grid',
-      styles: { fontSize: 10, cellPadding: 6, textColor: [27, 36, 48], lineColor: [226, 229, 234] },
+      styles: { fontSize: compact ? 8 : 9.5, cellPadding: compact ? 3 : 4.5, textColor: [27, 36, 48], lineColor: [226, 229, 234] },
       headStyles: { fillColor: [238, 241, 244], textColor: [27, 36, 48], fontStyle: 'bold' },
-      margin: { left: 36, right: 36 },
+      margin: { left: 36, right: 36, bottom: 24 },
     });
   }
   doc.save(filename);
@@ -604,8 +619,21 @@ export const exportTaxInvoicePdf = ({ bill, dc, factory, filename }) => {
   font(10.5, true);
   doc.text(formatInvoiceMoney(bill.basicAmount), cols.rs, y, { align: 'right' });
 
-  // Summary block sits low on the page, like the printed bill
-  y = Math.max(y + 40, 520);
+  // Summary block sits low on the page like the printed bill, but is pulled up when
+  // terms / address are long so the whole invoice always stays on one A4 page.
+  const termLines = f.terms
+    ? (() => {
+        font(8);
+        const n = String(f.terms).split(/\r?\n/).flatMap((line) => doc.splitTextToSize(t(line), x1 - x0)).length;
+        font(10);
+        return n;
+      })()
+    : 0;
+  const taxRows = bill.gstType === 'cgst_sgst' ? 2 : bill.gstType === 'igst' ? 1 : 0;
+  const bottomBlock =
+    15 + (taxRows ? 6 + taxRows * (lh + 1) : 0) + lh + 8 + 8 + 15 + lh + 2 + 9 + (f.terms ? 13 + termLines * 11 + 8 : 0) + 16 + 46;
+  const pageBottom = pageH - 40;
+  y = Math.max(y + 24, Math.min(520, pageBottom - bottomBlock));
   dash(y, x1 - 90, x1);
   y += 15;
   font(10.5);
@@ -668,7 +696,7 @@ export const exportTaxInvoicePdf = ({ bill, dc, factory, filename }) => {
   doc.text('E. & O. E.', x0, y);
   font(12, true);
   doc.text(up(`For ${f.name || ''}`), x1, y, { align: 'right' });
-  y = Math.max(y + 46, pageH - 60);
+  y = Math.min(Math.max(y + 46, pageH - 60), pageBottom);
   font(10.5);
   doc.text('Received', x0, y);
   doc.text('Prepared by', cx, y, { align: 'center' });
